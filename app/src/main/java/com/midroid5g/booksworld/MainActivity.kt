@@ -1,0 +1,28 @@
+package com.midroid5g.booksworld
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.midroid5g.booksworld.ui.AppViewModel
+import com.midroid5g.booksworld.ui.BooksWorldRoot
+import com.midroid5g.booksworld.ui.theme.BooksWorldTheme
+
+class MainActivity : ComponentActivity() {
+
+    private val viewModel: AppViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            val settings by viewModel.settings.collectAsState()
+            BooksWorldTheme(settings.theme) {
+                BooksWorldRoot(viewModel)
+            }
+        }
+    }
+}

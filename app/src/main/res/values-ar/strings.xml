@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">عالم الكتب</string>
+
+    <!-- التنقّل -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_library">المكتبة</string>
+    <string name="nav_experience">تجربتك</string>
+    <string name="nav_achievements">الإنجازات</string>
+
+    <!-- إجراءات عامة -->
+    <string name="action_settings">الإعدادات</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_add">إضافة</string>
+    <string name="action_edit">تعديل</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_confirm">تأكيد</string>
+    <string name="action_save_to_gallery">حفظ في المعرض</string>
+    <string name="action_all">الكل</string>
+    <string name="action_close">إغلاق</string>
+
+    <!-- الرئيسية -->
+    <string name="home_today">اليوم</string>
+    <string name="home_progress_label">%1$d من %2$d صفحة</string>
+    <string name="home_remaining">بقي %1$d صفحة اليوم</string>
+    <string name="home_goal_done">أكملت هدف اليوم</string>
+    <string name="home_streak">سلسلة %1$d يوماً</string>
+    <string name="home_streak_label">السلسلة الحالية</string>
+    <string name="home_rest_remaining">أيام الراحة المتبقية هذا الشهر: %1$d</string>
+    <string name="home_rest_none">لا أيام راحة متبقية هذا الشهر</string>
+    <string name="home_log_pages">تسجيل الصفحات</string>
+    <string name="home_custom_pages">عدد مخصّص</string>
+    <string name="home_logged">سجّلت %1$d صفحة</string>
+    <string name="home_choose_book">اختر كتاباً</string>
+    <string name="home_no_active_book">أضف كتاباً لتبدأ تسجيل صفحاتك.</string>
+    <string name="home_month_title">هذا الشهر</string>
+    <string name="home_book_finished">أتممت الكتاب، أحسنت!</string>
+    <string name="home_add_pages">الصفحات</string>
+
+    <!-- المكتبة -->
+    <string name="library_search_hint">ابحث بالعنوان أو المؤلف</string>
+    <string name="library_empty_title">مكتبتك فارغة</string>
+    <string name="library_empty_body">أضف الكتاب الذي تقرأه الآن.</string>
+    <string name="library_no_results">لا كتب تطابق بحثك</string>
+    <string name="filter_new">جديد</string>
+    <string name="filter_reading">قيد القراءة</string>
+    <string name="filter_finished">مكتمل</string>
+    <string name="book_add_title">كتاب جديد</string>
+    <string name="book_edit_title">تعديل الكتاب</string>
+    <string name="field_title">العنوان</string>
+    <string name="field_author">المؤلف (اختياري)</string>
+    <string name="field_page_count">عدد الصفحات</string>
+    <string name="field_cover">الغلاف</string>
+    <string name="cover_pick_camera">الكاميرا</string>
+    <string name="cover_pick_gallery">المعرض</string>
+    <string name="cover_remove">إزالة الغلاف</string>
+    <string name="error_title_required">أدخل عنوان الكتاب</string>
+    <string name="error_page_count">أدخل عدد صفحات أكبر من صفر</string>
+    <string name="book_status_new">جديد</string>
+    <string name="book_status_reading">قيد القراءة</string>
+    <string name="book_status_finished">مكتمل</string>
+    <string name="book_pages_progress">%1$d من %2$d صفحة</string>
+    <string name="book_progress_percent">%1$d%%</string>
+    <string name="book_sessions_title">الجلسات</string>
+    <string name="book_sessions_empty">لا جلسات بعد.</string>
+    <string name="book_delete_title">حذف الكتاب؟</string>
+    <string name="book_delete_message">سيُحذف الكتاب مع جلساته واقتباساته وتقييماته وغلافه.</string>
+    <string name="book_not_found">الكتاب غير موجود</string>
+    <string name="book_session_pages">%1$d صفحة</string>
+    <string name="book_no_author">مؤلف غير معروف</string>
+
+    <!-- تجربتك -->
+    <string name="experience_title">تجربتك مع القراءة</string>
+    <string name="experience_empty">قيّم كتاباً واجمع اقتباساته هنا.</string>
+    <string name="experience_open_book">تقييم واقتباسات</string>
+    <string name="rating_title">التقييم</string>
+    <string name="rating_overall">التقييم العام</string>
+    <string name="rating_style">الأسلوب</string>
+    <string name="rating_idea">الفكرة</string>
+    <string name="rating_enjoyment">المتعة</string>
+    <string name="rating_none">بلا تقييم</string>
+    <string name="rating_saved">حُفظ التقييم</string>
+    <string name="rating_clear">مسح التقييم</string>
+    <string name="rating_criteria">معايير اختيارية</string>
+    <string name="quotes_title">الاقتباسات</string>
+    <string name="quotes_all">كل الاقتباسات</string>
+    <string name="quotes_empty">لا اقتباسات بعد.</string>
+    <string name="quote_add">إضافة اقتباس</string>
+    <string name="quote_field">الاقتباس</string>
+    <string name="quote_page">الصفحة (اختياري)</string>
+    <string name="quote_delete_title">حذف الاقتباس؟</string>
+    <string name="share_card">بطاقة المشاركة</string>
+    <string name="card_saving">جارٍ الحفظ…</string>
+    <string name="card_saved">حُفظت البطاقة في المعرض</string>
+    <string name="card_save_failed">تعذّر حفظ البطاقة</string>
+    <string name="share_card_chooser">مشاركة بطاقة القراءة</string>
+    <string name="card_app_name">عالم الكتب</string>
+    <string name="card_no_cover">بلا غلاف</string>
+
+    <!-- الإنجازات -->
+    <string name="achievements_title">الإنجازات</string>
+    <string name="calendar_month_prev">الشهر السابق</string>
+    <string name="calendar_month_next">الشهر التالي</string>
+    <string name="calendar_gregorian">ميلادي</string>
+    <string name="calendar_hijri">هجري</string>
+    <string name="legend_goal">اكتمل الهدف</string>
+    <string name="legend_partial">جزئي</string>
+    <string name="legend_rest">يوم راحة</string>
+    <string name="legend_today">اليوم</string>
+    <string name="history_title">سجل القراءة</string>
+    <string name="history_finished">كتب مكتملة</string>
+    <string name="history_reading">قيد القراءة</string>
+    <string name="history_sessions">الجلسات</string>
+    <string name="history_empty">لا شيء مسجّل بعد.</string>
+
+    <!-- الإعدادات -->
+    <string name="settings_theme">الثيم</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="settings_target">هدف الصفحات اليومي</string>
+    <string name="settings_rest_days">أيام الراحة شهرياً</string>
+    <string name="settings_calendar">التقويم</string>
+    <string name="settings_reminder">تذكير يومي</string>
+    <string name="settings_reminder_time">وقت التذكير</string>
+    <string name="settings_data">البيانات</string>
+    <string name="settings_backup_export">نسخ احتياطي إلى ملف</string>
+    <string name="settings_backup_import">استعادة من ملف</string>
+    <string name="settings_backup_note">ملف النسخ غير مشفّر، فاحفظه في مكان آمن.</string>
+    <string name="restore_confirm_title">استعادة النسخة؟</string>
+    <string name="restore_confirm_message">ستستبدل هذه العملية كل الكتب والجلسات والاقتباسات والتقييمات والإعدادات الحالية.</string>
+    <string name="backup_done">حُفظت النسخة الاحتياطية</string>
+    <string name="backup_failed">تعذّر إنشاء النسخة</string>
+    <string name="restore_done">استُعيدت البيانات</string>
+    <string name="restore_failed">تعذّرت قراءة ملف النسخة</string>
+    <string name="settings_about">عن التطبيق</string>
+    <string name="about_version">الإصدار %1$s</string>
+    <string name="about_developer">من @midroid5G</string>
+    <string name="about_source">الشيفرة المصدرية</string>
+    <string name="about_support">ادعم المشروع</string>
+    <string name="about_license">الرخصة: GPL-3.0</string>
+    <string name="about_privacy">الخصوصية</string>
+    <string name="about_description">دفتر قراءة محلي: هدف صفحات يومي، وسلسلة أيام، وأيام راحة، ومكتبتك الخاصة. كل شيء يبقى على جهازك.</string>
+    <string name="about_paypal_unavailable">غير متاح في هذه النسخة</string>
+
+    <!-- الصلاحيات -->
+    <string name="camera_rationale">تُستخدم الكاميرا فقط لتصوير غلاف الكتاب، ولا شيء يخرج من جهازك.</string>
+    <string name="permission_denied">لم يُمنح الإذن</string>
+
+    <!-- التذكير -->
+    <string name="reminder_channel_name">تذكير القراءة اليومي</string>
+    <string name="reminder_title">حان وقت القراءة</string>
+    <string name="reminder_text">صفحات قليلة اليوم تُبقي سلسلتك حيّة.</string>
+
+    <!-- الجموع -->
+    <plurals name="pages_count">
+        <item quantity="zero">لا صفحات</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%1$d صفحات</item>
+        <item quantity="many">%1$d صفحة</item>
+        <item quantity="other">%1$d صفحة</item>
+    </plurals>
+    <plurals name="days_count">
+        <item quantity="zero">لا أيام</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يوماً</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <plurals name="sessions_count">
+        <item quantity="zero">لا جلسات</item>
+        <item quantity="one">جلسة واحدة</item>
+        <item quantity="two">جلستان</item>
+        <item quantity="few">%1$d جلسات</item>
+        <item quantity="many">%1$d جلسة</item>
+        <item quantity="other">%1$d جلسة</item>
+    </plurals>
+    <plurals name="books_count">
+        <item quantity="zero">لا كتب</item>
+        <item quantity="one">كتاب واحد</item>
+        <item quantity="two">كتابان</item>
+        <item quantity="few">%1$d كتب</item>
+        <item quantity="many">%1$d كتاباً</item>
+        <item quantity="other">%1$d كتاب</item>
+    </plurals>
+</resources>
