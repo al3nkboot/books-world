@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -36,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -316,7 +316,7 @@ private fun MonthStars(
                                     modifier = Modifier.size(22.dp),
                                 )
                                 DayState.REST -> Icon(
-                                    Icons.Outlined.StarOutline,
+                                    painterResource(R.drawable.ic_star_outline),
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(22.dp),
@@ -328,7 +328,7 @@ private fun MonthStars(
                                     modifier = Modifier.size(22.dp),
                                 )
                                 else -> Icon(
-                                    Icons.Outlined.StarOutline,
+                                    painterResource(R.drawable.ic_star_outline),
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.outlineVariant,
                                     modifier = Modifier.size(22.dp),

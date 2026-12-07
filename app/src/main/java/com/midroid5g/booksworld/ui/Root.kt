@@ -3,11 +3,8 @@ package com.midroid5g.booksworld.ui
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,7 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -65,14 +62,20 @@ object Routes {
 private data class Tab(
     val route: String,
     val label: Int,
-    val icon: ImageVector,
+    val icon: @Composable () -> Unit,
 )
 
 private val tabs = listOf(
-    Tab(Routes.HOME, R.string.nav_home, Icons.Filled.Home),
-    Tab(Routes.LIBRARY, R.string.nav_library, Icons.AutoMirrored.Outlined.MenuBook),
-    Tab(Routes.EXPERIENCE, R.string.nav_experience, Icons.Outlined.FormatQuote),
-    Tab(Routes.ACHIEVEMENTS, R.string.nav_achievements, Icons.Outlined.CalendarMonth),
+    Tab(Routes.HOME, R.string.nav_home) { Icon(Icons.Filled.Home, contentDescription = null) },
+    Tab(Routes.LIBRARY, R.string.nav_library) {
+        Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null)
+    },
+    Tab(Routes.EXPERIENCE, R.string.nav_experience) {
+        Icon(painterResource(R.drawable.ic_format_quote), contentDescription = null)
+    },
+    Tab(Routes.ACHIEVEMENTS, R.string.nav_achievements) {
+        Icon(painterResource(R.drawable.ic_calendar_month), contentDescription = null)
+    },
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -149,7 +152,7 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = null) },
+                            icon = tab.icon,
                             label = { Text(stringResource(tab.label)) },
                         )
                     }

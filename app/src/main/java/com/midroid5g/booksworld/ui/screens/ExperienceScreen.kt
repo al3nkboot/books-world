@@ -12,8 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.FormatQuote
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +22,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,7 +48,11 @@ fun ExperienceScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            Icon(Icons.Outlined.FormatQuote, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(
+                painterResource(R.drawable.ic_format_quote),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
             Text(
                 text = stringResource(R.string.quotes_all),
                 modifier = Modifier.padding(start = 8.dp),
@@ -86,7 +90,11 @@ fun ExperienceScreen(
                                 val rating = book.overallRating ?: 0
                                 for (star in 1..5) {
                                     Icon(
-                                        imageVector = if (star <= rating) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                                        painter = if (star <= rating) {
+                                            rememberVectorPainter(Icons.Filled.Star)
+                                        } else {
+                                            painterResource(R.drawable.ic_star_outline)
+                                        },
                                         contentDescription = null,
                                         tint = if (star <= rating) {
                                             MaterialTheme.colorScheme.primary

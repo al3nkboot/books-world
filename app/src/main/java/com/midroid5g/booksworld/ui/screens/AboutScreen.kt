@@ -18,9 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,7 +77,11 @@ fun AboutScreen() {
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Icon(Icons.Outlined.Code, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(
+                painterResource(R.drawable.ic_code),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
             Text(
                 text = stringResource(R.string.about_source),
                 modifier = Modifier.padding(start = 8.dp),
@@ -95,7 +96,7 @@ fun AboutScreen() {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(
-                    Icons.Outlined.FavoriteBorder,
+                    painterResource(R.drawable.ic_favorite),
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
                 )
