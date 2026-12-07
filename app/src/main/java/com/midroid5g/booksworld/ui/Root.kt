@@ -153,7 +153,18 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
             startDestination = Routes.HOME,
             modifier = Modifier.padding(padding),
         ) {
-            composable(Routes.HOME) { HomeScreen(viewModel) }
+            composable(Routes.HOME) {
+                HomeScreen(
+                    viewModel = viewModel,
+                    onOpenLibrary = {
+                        navController.navigate(Routes.LIBRARY) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
             composable(Routes.LIBRARY) {
                 LibraryScreen(
                     viewModel = viewModel,

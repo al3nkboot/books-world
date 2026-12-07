@@ -9,13 +9,16 @@ import com.midroid5g.booksworld.data.Book
 import com.midroid5g.booksworld.data.BookCriterionRating
 import com.midroid5g.booksworld.data.Quote
 import com.midroid5g.booksworld.data.ReadingSession
+import com.midroid5g.booksworld.R
 import com.midroid5g.booksworld.domain.Settings
+import com.midroid5g.booksworld.domain.remainingPages
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -79,6 +82,34 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     currentPage = page,
                     finishedAt = if (page >= pageCount) book.finishedAt ?: System.currentTimeMillis() else null,
                 ),
+            )
+        }
+    }
+
+    fun logPages(bookId: Long, pages: Int) {
+        if (pages <= 0) return
+        viewModelScope.launch {
+            val book = dao.bookOnce(bookId) ?: return@launch
+            val allowed = minOf(pages, book.remainingPages())
+            if (allowed <= 0) return@launch
+            dao.insertSession(
+                ReadingSession(
+                    bookId = bookId,
+                    pagesRead = allowed,
+                    readOn = LocalDate.now().toEpochDay(),
+                ),
+            )
+            val newPage = book.currentPage + allowed
+            val finished = newPage >= book.pageCount
+            dao.updateBook(
+                book.copy(
+                    currentPage = newPage,
+                    finishedAt = if (finished) book.finishedAt ?: System.currentTimeMillis() else book.finishedAt,
+                ),
+            )
+            message.value = app.getString(
+                if (finished) R.string.home_book_finished else R.string.home_logged,
+                allowed,
             )
         }
     }
