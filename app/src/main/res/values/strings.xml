@@ -70,6 +70,7 @@
     <string name="book_delete_message">This removes the book, its sessions, quotes, ratings and cover.</string>
     <string name="book_not_found">Book not found</string>
     <string name="book_session_pages">%1$d pages</string>
+    <string name="book_details">Book details</string>
     <string name="book_no_author">Unknown author</string>
 
     <!-- Experience -->

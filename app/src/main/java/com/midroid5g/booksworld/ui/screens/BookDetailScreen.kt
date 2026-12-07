@@ -1,0 +1,186 @@
+package com.midroid5g.booksworld.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.midroid5g.booksworld.R
+import com.midroid5g.booksworld.domain.progressPercent
+import com.midroid5g.booksworld.domain.status
+import com.midroid5g.booksworld.ui.AppViewModel
+import com.midroid5g.booksworld.ui.components.CoverImage
+import com.midroid5g.booksworld.ui.components.formatDay
+
+@Composable
+fun BookDetailScreen(
+    viewModel: AppViewModel,
+    bookId: Long,
+    onEdit: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val book by remember(bookId) { viewModel.bookFlow(bookId) }.collectAsState(initial = null)
+    val sessions by viewModel.sessions.collectAsState()
+    val bookSessions = sessions.filter { it.bookId == bookId }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    val current = book
+    if (current == null) {
+        Text(
+            text = stringResource(R.string.book_not_found),
+            modifier = Modifier.padding(24.dp),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        return
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            CoverImage(
+                path = current.coverInternalPath,
+                contentDescription = stringResource(R.string.field_cover),
+                modifier = Modifier
+                    .size(width = 104.dp, height = 148.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(text = current.title, style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = current.author?.takeIf { it.isNotBlank() }
+                        ?: stringResource(R.string.book_no_author),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(current.status().labelRes()),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.book_pages_progress,
+                        current.currentPage,
+                        current.pageCount,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+
+        LinearProgressIndicator(
+            progress = { current.progressPercent() / 100f },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(4.dp)),
+        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onEdit, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(
+                    text = stringResource(R.string.action_edit),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            OutlinedButton(onClick = { confirmDelete = true }, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(
+                    text = stringResource(R.string.action_delete),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        }
+
+        HorizontalDivider()
+
+        Text(
+            text = stringResource(R.string.book_sessions_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        if (bookSessions.isEmpty()) {
+            Text(
+                text = stringResource(R.string.book_sessions_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            bookSessions.forEach { session ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = formatDay(session.readOn),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.book_session_pages, session.pagesRead),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.book_delete_title)) },
+            text = { Text(stringResource(R.string.book_delete_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    viewModel.deleteBook(bookId)
+                    onBack()
+                }) { Text(stringResource(R.string.action_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+}

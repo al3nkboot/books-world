@@ -70,6 +70,7 @@
     <string name="book_delete_message">سيُحذف الكتاب مع جلساته واقتباساته وتقييماته وغلافه.</string>
     <string name="book_not_found">الكتاب غير موجود</string>
     <string name="book_session_pages">%1$d صفحة</string>
+    <string name="book_details">تفاصيل الكتاب</string>
     <string name="book_no_author">مؤلف غير معروف</string>
 
     <!-- تجربتك -->

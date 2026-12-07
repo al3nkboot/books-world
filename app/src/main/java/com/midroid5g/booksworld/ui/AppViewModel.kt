@@ -1,6 +1,7 @@
 package com.midroid5g.booksworld.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.midroid5g.booksworld.BooksWorldApp
@@ -9,6 +10,7 @@ import com.midroid5g.booksworld.data.BookCriterionRating
 import com.midroid5g.booksworld.data.Quote
 import com.midroid5g.booksworld.data.ReadingSession
 import com.midroid5g.booksworld.domain.Settings
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,7 +38,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         dao.criterionRatings().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** One-shot message for snackbars. */
-    val message = MutableStateFlow<Int?>(null)
+    val message = MutableStateFlow<String?>(null)
 
     fun clearMessage() {
         message.value = null
@@ -44,5 +46,48 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveSettings(settings: Settings) {
         viewModelScope.launch { app.settings.save(settings) }
+    }
+
+    fun bookFlow(bookId: Long): Flow<Book?> = dao.book(bookId)
+
+    fun saveBook(
+        bookId: Long?,
+        title: String,
+        author: String?,
+        pageCount: Int,
+        coverUri: Uri?,
+        removeCover: Boolean,
+    ) {
+        viewModelScope.launch {
+            val id = bookId ?: dao.insertBook(
+                Book(title = title, author = author, pageCount = pageCount),
+            )
+            val book = dao.bookOnce(id) ?: return@launch
+            var cover = book.coverInternalPath
+            if (removeCover || coverUri != null) {
+                app.covers.delete(cover)
+                cover = null
+            }
+            if (coverUri != null) cover = app.covers.save(id, coverUri)
+            val page = book.currentPage.coerceAtMost(pageCount)
+            dao.updateBook(
+                book.copy(
+                    title = title,
+                    author = author,
+                    pageCount = pageCount,
+                    coverInternalPath = cover,
+                    currentPage = page,
+                    finishedAt = if (page >= pageCount) book.finishedAt ?: System.currentTimeMillis() else null,
+                ),
+            )
+        }
+    }
+
+    fun deleteBook(bookId: Long) {
+        viewModelScope.launch {
+            val book = dao.bookOnce(bookId)
+            app.covers.delete(book?.coverInternalPath)
+            dao.deleteBook(bookId)
+        }
     }
 }

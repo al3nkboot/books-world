@@ -20,9 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -30,14 +30,17 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.NavType
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.midroid5g.booksworld.R
 import com.midroid5g.booksworld.ui.screens.AchievementsScreen
+import com.midroid5g.booksworld.ui.screens.BookDetailScreen
+import com.midroid5g.booksworld.ui.screens.BookEditScreen
 import com.midroid5g.booksworld.ui.screens.ExperienceScreen
 import com.midroid5g.booksworld.ui.screens.HomeScreen
 import com.midroid5g.booksworld.ui.screens.LibraryScreen
 import com.midroid5g.booksworld.ui.screens.SettingsScreen
-import kotlinx.coroutines.launch
 
 object Routes {
     const val HOME = "home"
@@ -45,6 +48,11 @@ object Routes {
     const val EXPERIENCE = "experience"
     const val ACHIEVEMENTS = "achievements"
     const val SETTINGS = "settings"
+    const val BOOKS = "book/{bookId}"
+    const val BOOK_EDIT = "bookEdit?bookId={bookId}"
+
+    fun book(bookId: Long): String = "book/$bookId"
+    fun edit(bookId: Long?): String = "bookEdit?bookId=${bookId ?: 0L}"
 }
 
 private data class Tab(
@@ -68,23 +76,25 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
     val currentRoute = backStackEntry?.destination?.route ?: Routes.HOME
     val isTab = tabs.any { it.route == currentRoute }
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val messageRes by viewModel.message.collectAsState()
+    val messageText by viewModel.message.collectAsState()
 
-    val messageText = messageRes?.let { stringResource(it) }
-    remember(messageText) {
-        if (messageText != null) {
-            scope.launch { snackbar.showSnackbar(messageText) }
+    LaunchedEffect(messageText) {
+        val text = messageText
+        if (text != null) {
+            snackbar.showSnackbar(text)
             viewModel.clearMessage()
         }
-        messageText
     }
 
-    val titleRes = when (currentRoute) {
-        Routes.LIBRARY -> R.string.nav_library
-        Routes.EXPERIENCE -> R.string.nav_experience
-        Routes.ACHIEVEMENTS -> R.string.nav_achievements
-        Routes.SETTINGS -> R.string.action_settings
+    val editingBookId = backStackEntry?.arguments?.getLong("bookId") ?: 0L
+    val titleRes = when {
+        currentRoute == Routes.LIBRARY -> R.string.nav_library
+        currentRoute == Routes.EXPERIENCE -> R.string.nav_experience
+        currentRoute == Routes.ACHIEVEMENTS -> R.string.nav_achievements
+        currentRoute == Routes.SETTINGS -> R.string.action_settings
+        currentRoute?.startsWith("bookEdit") == true ->
+            if (editingBookId > 0L) R.string.book_edit_title else R.string.book_add_title
+        currentRoute?.startsWith("book/") == true -> R.string.book_details
         else -> R.string.nav_home
     }
 
@@ -144,10 +154,44 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
             modifier = Modifier.padding(padding),
         ) {
             composable(Routes.HOME) { HomeScreen(viewModel) }
-            composable(Routes.LIBRARY) { LibraryScreen(viewModel) }
+            composable(Routes.LIBRARY) {
+                LibraryScreen(
+                    viewModel = viewModel,
+                    onAddBook = { navController.navigate(Routes.edit(null)) },
+                    onOpenBook = { navController.navigate(Routes.book(it)) },
+                )
+            }
             composable(Routes.EXPERIENCE) { ExperienceScreen(viewModel) }
             composable(Routes.ACHIEVEMENTS) { AchievementsScreen(viewModel) }
             composable(Routes.SETTINGS) { SettingsScreen(viewModel) }
+            composable(
+                route = Routes.BOOKS,
+                arguments = listOf(navArgument("bookId") { type = NavType.LongType }),
+            ) { entry ->
+                val bookId = entry.arguments?.getLong("bookId") ?: 0L
+                BookDetailScreen(
+                    viewModel = viewModel,
+                    bookId = bookId,
+                    onEdit = { navController.navigate(Routes.edit(bookId)) },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = Routes.BOOK_EDIT,
+                arguments = listOf(
+                    navArgument("bookId") {
+                        type = NavType.LongType
+                        defaultValue = 0L
+                    },
+                ),
+            ) { entry ->
+                val bookId = entry.arguments?.getLong("bookId")?.takeIf { it > 0L }
+                BookEditScreen(
+                    viewModel = viewModel,
+                    bookId = bookId,
+                    onDone = { navController.popBackStack() },
+                )
+            }
         }
     }
 }
