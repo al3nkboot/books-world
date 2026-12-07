@@ -25,6 +25,10 @@ class CoverStore(private val context: Context) {
         return if (f.exists()) f.readBytes() else null
     }
 
+    fun clearAll() {
+        dir.listFiles()?.forEach { it.delete() }
+    }
+
     fun delete(path: String?) {
         if (path == null) return
         file(path).delete()

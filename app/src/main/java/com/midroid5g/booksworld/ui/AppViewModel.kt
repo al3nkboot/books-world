@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -52,7 +53,40 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveSettings(settings: Settings) {
-        viewModelScope.launch { app.settings.save(settings) }
+        viewModelScope.launch {
+            app.settings.save(settings)
+            if (settings.reminderEnabled) {
+                app.reminders.schedule(settings.reminderHour, settings.reminderMinute)
+            } else {
+                app.reminders.cancel()
+            }
+        }
+    }
+
+    fun exportBackup(uri: Uri) {
+        viewModelScope.launch {
+            val ok = app.backup.export(uri)
+            message.value = app.getString(
+                if (ok) R.string.backup_done else R.string.backup_failed,
+            )
+        }
+    }
+
+    fun importBackup(uri: Uri) {
+        viewModelScope.launch {
+            val ok = app.backup.import(uri)
+            if (ok) {
+                val restored = app.settings.flow.first()
+                if (restored.reminderEnabled) {
+                    app.reminders.schedule(restored.reminderHour, restored.reminderMinute)
+                } else {
+                    app.reminders.cancel()
+                }
+            }
+            message.value = app.getString(
+                if (ok) R.string.restore_done else R.string.restore_failed,
+            )
+        }
     }
 
     fun bookFlow(bookId: Long): Flow<Book?> = dao.book(bookId)

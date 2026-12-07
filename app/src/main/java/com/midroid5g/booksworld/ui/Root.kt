@@ -34,6 +34,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.midroid5g.booksworld.R
+import com.midroid5g.booksworld.ui.screens.AboutScreen
 import com.midroid5g.booksworld.ui.screens.AchievementsScreen
 import com.midroid5g.booksworld.ui.screens.BookDetailScreen
 import com.midroid5g.booksworld.ui.screens.BookEditScreen
@@ -54,6 +55,7 @@ object Routes {
     const val BOOK_EDIT = "bookEdit?bookId={bookId}"
     const val QUOTES = "quotes"
     const val RATING = "rating/{bookId}"
+    const val ABOUT = "about"
 
     fun book(bookId: Long): String = "book/$bookId"
     fun edit(bookId: Long?): String = "bookEdit?bookId=${bookId ?: 0L}"
@@ -102,6 +104,7 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
         currentRoute?.startsWith("book/") == true -> R.string.book_details
         currentRoute == Routes.QUOTES -> R.string.quotes_title
         currentRoute?.startsWith("rating/") == true -> R.string.rating_title
+        currentRoute == Routes.ABOUT -> R.string.settings_about
         else -> R.string.nav_home
     }
 
@@ -187,7 +190,13 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
                 )
             }
             composable(Routes.ACHIEVEMENTS) { AchievementsScreen(viewModel) }
-            composable(Routes.SETTINGS) { SettingsScreen(viewModel) }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(
+                    viewModel = viewModel,
+                    onAbout = { navController.navigate(Routes.ABOUT) },
+                )
+            }
+            composable(Routes.ABOUT) { AboutScreen() }
             composable(Routes.QUOTES) { QuotesScreen(viewModel) }
             composable(
                 route = Routes.RATING,
