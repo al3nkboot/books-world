@@ -57,6 +57,7 @@
     <string name="book_status_reading">Reading</string>
     <string name="book_status_finished">Finished</string>
     <string name="book_pages_progress">%1$d of %2$d pages</string>
+    <string name="book_progress_percent">%1$d%%</string>
     <string name="book_sessions_title">Sessions</string>
     <string name="book_sessions_empty">No sessions yet.</string>
     <string name="book_delete_title">Delete book?</string>
