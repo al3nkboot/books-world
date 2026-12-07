@@ -54,6 +54,11 @@ object Calendars {
 
     fun monthLength(date: LocalDate, type: CalendarType): Int = length(of(date, type), type)
 
+    fun dayOfMonth(date: LocalDate, type: CalendarType): Int = when (type) {
+        CalendarType.GREGORIAN -> date.dayOfMonth
+        CalendarType.HIJRI -> HijrahDate.from(date).get(ChronoField.DAY_OF_MONTH)
+    }
+
     private fun hijri(date: HijrahDate) = CalendarMonth(
         date.get(ChronoField.YEAR),
         date.get(ChronoField.MONTH_OF_YEAR),
