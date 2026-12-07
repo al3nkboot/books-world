@@ -169,6 +169,10 @@
         <item quantity="one">%1$d session</item>
         <item quantity="other">%1$d sessions</item>
     </plurals>
+    <plurals name="quotes_count">
+        <item quantity="one">%1$d quote</item>
+        <item quantity="other">%1$d quotes</item>
+    </plurals>
     <plurals name="books_count">
         <item quantity="one">%1$d book</item>
         <item quantity="other">%1$d books</item>

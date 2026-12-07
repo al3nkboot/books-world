@@ -181,6 +181,14 @@
         <item quantity="many">%1$d جلسة</item>
         <item quantity="other">%1$d جلسة</item>
     </plurals>
+    <plurals name="quotes_count">
+        <item quantity="zero">لا اقتباسات</item>
+        <item quantity="one">اقتباس واحد</item>
+        <item quantity="two">اقتباسان</item>
+        <item quantity="few">%1$d اقتباسات</item>
+        <item quantity="many">%1$d اقتباساً</item>
+        <item quantity="other">%1$d اقتباس</item>
+    </plurals>
     <plurals name="books_count">
         <item quantity="zero">لا كتب</item>
         <item quantity="one">كتاب واحد</item>

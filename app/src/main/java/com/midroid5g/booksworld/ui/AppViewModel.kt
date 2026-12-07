@@ -43,6 +43,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** One-shot message for snackbars. */
     val message = MutableStateFlow<String?>(null)
 
+    fun notify(text: String) {
+        message.value = text
+    }
+
     fun clearMessage() {
         message.value = null
     }
@@ -112,6 +116,34 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 allowed,
             )
         }
+    }
+
+    fun setOverallRating(bookId: Long, rating: Int?) {
+        viewModelScope.launch {
+            val book = dao.bookOnce(bookId) ?: return@launch
+            dao.updateBook(book.copy(overallRating = rating))
+        }
+    }
+
+    fun setCriterionRating(bookId: Long, key: String, stars: Int?) {
+        viewModelScope.launch {
+            if (stars == null) {
+                dao.deleteCriterionRating(bookId, key)
+            } else {
+                dao.insertCriterionRating(BookCriterionRating(bookId, key, stars))
+            }
+        }
+    }
+
+    fun addQuote(bookId: Long, text: String, page: Int?) {
+        if (text.isBlank()) return
+        viewModelScope.launch {
+            dao.insertQuote(Quote(bookId = bookId, text = text.trim(), pageNumber = page))
+        }
+    }
+
+    fun deleteQuote(quoteId: Long) {
+        viewModelScope.launch { dao.deleteQuote(quoteId) }
     }
 
     fun deleteBook(bookId: Long) {

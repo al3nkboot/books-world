@@ -40,6 +40,8 @@ import com.midroid5g.booksworld.ui.screens.BookEditScreen
 import com.midroid5g.booksworld.ui.screens.ExperienceScreen
 import com.midroid5g.booksworld.ui.screens.HomeScreen
 import com.midroid5g.booksworld.ui.screens.LibraryScreen
+import com.midroid5g.booksworld.ui.screens.QuotesScreen
+import com.midroid5g.booksworld.ui.screens.RatingScreen
 import com.midroid5g.booksworld.ui.screens.SettingsScreen
 
 object Routes {
@@ -50,9 +52,12 @@ object Routes {
     const val SETTINGS = "settings"
     const val BOOKS = "book/{bookId}"
     const val BOOK_EDIT = "bookEdit?bookId={bookId}"
+    const val QUOTES = "quotes"
+    const val RATING = "rating/{bookId}"
 
     fun book(bookId: Long): String = "book/$bookId"
     fun edit(bookId: Long?): String = "bookEdit?bookId=${bookId ?: 0L}"
+    fun rating(bookId: Long): String = "rating/$bookId"
 }
 
 private data class Tab(
@@ -95,6 +100,8 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
         currentRoute?.startsWith("bookEdit") == true ->
             if (editingBookId > 0L) R.string.book_edit_title else R.string.book_add_title
         currentRoute?.startsWith("book/") == true -> R.string.book_details
+        currentRoute == Routes.QUOTES -> R.string.quotes_title
+        currentRoute?.startsWith("rating/") == true -> R.string.rating_title
         else -> R.string.nav_home
     }
 
@@ -172,9 +179,25 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
                     onOpenBook = { navController.navigate(Routes.book(it)) },
                 )
             }
-            composable(Routes.EXPERIENCE) { ExperienceScreen(viewModel) }
+            composable(Routes.EXPERIENCE) {
+                ExperienceScreen(
+                    viewModel = viewModel,
+                    onOpenBook = { navController.navigate(Routes.rating(it)) },
+                    onOpenQuotes = { navController.navigate(Routes.QUOTES) },
+                )
+            }
             composable(Routes.ACHIEVEMENTS) { AchievementsScreen(viewModel) }
             composable(Routes.SETTINGS) { SettingsScreen(viewModel) }
+            composable(Routes.QUOTES) { QuotesScreen(viewModel) }
+            composable(
+                route = Routes.RATING,
+                arguments = listOf(navArgument("bookId") { type = NavType.LongType }),
+            ) { entry ->
+                RatingScreen(
+                    viewModel = viewModel,
+                    bookId = entry.arguments?.getLong("bookId") ?: 0L,
+                )
+            }
             composable(
                 route = Routes.BOOKS,
                 arguments = listOf(navArgument("bookId") { type = NavType.LongType }),
