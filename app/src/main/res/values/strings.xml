@@ -16,18 +16,15 @@
     <string name="action_delete">Delete</string>
     <string name="action_add">Add</string>
     <string name="action_edit">Edit</string>
-    <string name="action_share">Share</string>
     <string name="action_confirm">Confirm</string>
     <string name="action_save_to_gallery">Save to gallery</string>
     <string name="action_all">All</string>
-    <string name="action_close">Close</string>
 
     <!-- Home -->
     <string name="home_today">Today</string>
     <string name="home_progress_label">%1$d of %2$d pages</string>
     <string name="home_remaining">%1$d pages left today</string>
     <string name="home_goal_done">Daily goal reached</string>
-    <string name="home_streak">%1$d-day streak</string>
     <string name="home_streak_label">Current streak</string>
     <string name="home_rest_remaining">Rest days left this month: %1$d</string>
     <string name="home_rest_none">No rest days left this month</string>
@@ -45,9 +42,6 @@
     <string name="library_empty_title">Your library is empty</string>
     <string name="library_empty_body">Add the book you are reading now.</string>
     <string name="library_no_results">No books match your search</string>
-    <string name="filter_new">New</string>
-    <string name="filter_reading">Reading</string>
-    <string name="filter_finished">Finished</string>
     <string name="book_add_title">New book</string>
     <string name="book_edit_title">Edit book</string>
     <string name="field_title">Title</string>
@@ -63,7 +57,6 @@
     <string name="book_status_reading">Reading</string>
     <string name="book_status_finished">Finished</string>
     <string name="book_pages_progress">%1$d of %2$d pages</string>
-    <string name="book_progress_percent">%1$d%%</string>
     <string name="book_sessions_title">Sessions</string>
     <string name="book_sessions_empty">No sessions yet.</string>
     <string name="book_delete_title">Delete book?</string>
@@ -76,15 +69,12 @@
     <!-- Experience -->
     <string name="experience_title">Your reading experience</string>
     <string name="experience_empty">Rate a book and collect its quotes here.</string>
-    <string name="experience_open_book">Rate and quote</string>
     <string name="rating_title">Rating</string>
     <string name="rating_overall">Overall rating</string>
     <string name="rating_style">Writing</string>
     <string name="rating_idea">Idea</string>
     <string name="rating_enjoyment">Enjoyment</string>
     <string name="rating_none">Not rated</string>
-    <string name="rating_saved">Rating saved</string>
-    <string name="rating_clear">Clear rating</string>
     <string name="rating_criteria">Optional criteria</string>
     <string name="quotes_title">Quotes</string>
     <string name="quotes_all">All quotes</string>
@@ -94,15 +84,12 @@
     <string name="quote_page">Page (optional)</string>
     <string name="quote_delete_title">Delete quote?</string>
     <string name="share_card">Share card</string>
-    <string name="card_saving">Saving…</string>
     <string name="card_saved">Card saved to gallery</string>
     <string name="card_save_failed">Could not save the card</string>
     <string name="share_card_chooser">Share reading card</string>
     <string name="card_app_name">Books World</string>
-    <string name="card_no_cover">No cover</string>
 
     <!-- Achievements -->
-    <string name="achievements_title">Achievements</string>
     <string name="calendar_month_prev">Previous month</string>
     <string name="calendar_month_next">Next month</string>
     <string name="calendar_gregorian">Gregorian</string>
@@ -110,7 +97,6 @@
     <string name="legend_goal">Goal met</string>
     <string name="legend_partial">Partial</string>
     <string name="legend_rest">Rest day</string>
-    <string name="legend_today">Today</string>
     <string name="history_title">Reading history</string>
     <string name="history_finished">Finished books</string>
     <string name="history_reading">In progress</string>
@@ -143,9 +129,7 @@
     <string name="about_source">Source code</string>
     <string name="about_support">Support the project</string>
     <string name="about_license">License: GPL-3.0</string>
-    <string name="about_privacy">Privacy</string>
     <string name="about_description">A local reading journal: a daily page goal, streaks, rest days and your own library. Everything stays on your device.</string>
-    <string name="about_paypal_unavailable">Not available in this build</string>
 
     <!-- Permissions -->
     <string name="camera_rationale">The camera is used only to photograph a book cover. Nothing leaves your device.</string>
@@ -157,24 +141,12 @@
     <string name="reminder_text">A few pages today keep your streak alive.</string>
 
     <!-- Plurals -->
-    <plurals name="pages_count">
-        <item quantity="one">%1$d page</item>
-        <item quantity="other">%1$d pages</item>
-    </plurals>
     <plurals name="days_count">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
-    <plurals name="sessions_count">
-        <item quantity="one">%1$d session</item>
-        <item quantity="other">%1$d sessions</item>
-    </plurals>
     <plurals name="quotes_count">
         <item quantity="one">%1$d quote</item>
         <item quantity="other">%1$d quotes</item>
-    </plurals>
-    <plurals name="books_count">
-        <item quantity="one">%1$d book</item>
-        <item quantity="other">%1$d books</item>
     </plurals>
 </resources>

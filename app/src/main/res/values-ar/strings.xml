@@ -16,18 +16,15 @@
     <string name="action_delete">حذف</string>
     <string name="action_add">إضافة</string>
     <string name="action_edit">تعديل</string>
-    <string name="action_share">مشاركة</string>
     <string name="action_confirm">تأكيد</string>
     <string name="action_save_to_gallery">حفظ في المعرض</string>
     <string name="action_all">الكل</string>
-    <string name="action_close">إغلاق</string>
 
     <!-- الرئيسية -->
     <string name="home_today">اليوم</string>
     <string name="home_progress_label">%1$d من %2$d صفحة</string>
     <string name="home_remaining">بقي %1$d صفحة اليوم</string>
     <string name="home_goal_done">أكملت هدف اليوم</string>
-    <string name="home_streak">سلسلة %1$d يوماً</string>
     <string name="home_streak_label">السلسلة الحالية</string>
     <string name="home_rest_remaining">أيام الراحة المتبقية هذا الشهر: %1$d</string>
     <string name="home_rest_none">لا أيام راحة متبقية هذا الشهر</string>
@@ -45,9 +42,6 @@
     <string name="library_empty_title">مكتبتك فارغة</string>
     <string name="library_empty_body">أضف الكتاب الذي تقرأه الآن.</string>
     <string name="library_no_results">لا كتب تطابق بحثك</string>
-    <string name="filter_new">جديد</string>
-    <string name="filter_reading">قيد القراءة</string>
-    <string name="filter_finished">مكتمل</string>
     <string name="book_add_title">كتاب جديد</string>
     <string name="book_edit_title">تعديل الكتاب</string>
     <string name="field_title">العنوان</string>
@@ -63,7 +57,6 @@
     <string name="book_status_reading">قيد القراءة</string>
     <string name="book_status_finished">مكتمل</string>
     <string name="book_pages_progress">%1$d من %2$d صفحة</string>
-    <string name="book_progress_percent">%1$d%%</string>
     <string name="book_sessions_title">الجلسات</string>
     <string name="book_sessions_empty">لا جلسات بعد.</string>
     <string name="book_delete_title">حذف الكتاب؟</string>
@@ -76,15 +69,12 @@
     <!-- تجربتك -->
     <string name="experience_title">تجربتك مع القراءة</string>
     <string name="experience_empty">قيّم كتاباً واجمع اقتباساته هنا.</string>
-    <string name="experience_open_book">تقييم واقتباسات</string>
     <string name="rating_title">التقييم</string>
     <string name="rating_overall">التقييم العام</string>
     <string name="rating_style">الأسلوب</string>
     <string name="rating_idea">الفكرة</string>
     <string name="rating_enjoyment">المتعة</string>
     <string name="rating_none">بلا تقييم</string>
-    <string name="rating_saved">حُفظ التقييم</string>
-    <string name="rating_clear">مسح التقييم</string>
     <string name="rating_criteria">معايير اختيارية</string>
     <string name="quotes_title">الاقتباسات</string>
     <string name="quotes_all">كل الاقتباسات</string>
@@ -94,15 +84,12 @@
     <string name="quote_page">الصفحة (اختياري)</string>
     <string name="quote_delete_title">حذف الاقتباس؟</string>
     <string name="share_card">بطاقة المشاركة</string>
-    <string name="card_saving">جارٍ الحفظ…</string>
     <string name="card_saved">حُفظت البطاقة في المعرض</string>
     <string name="card_save_failed">تعذّر حفظ البطاقة</string>
     <string name="share_card_chooser">مشاركة بطاقة القراءة</string>
     <string name="card_app_name">عالم الكتب</string>
-    <string name="card_no_cover">بلا غلاف</string>
 
     <!-- الإنجازات -->
-    <string name="achievements_title">الإنجازات</string>
     <string name="calendar_month_prev">الشهر السابق</string>
     <string name="calendar_month_next">الشهر التالي</string>
     <string name="calendar_gregorian">ميلادي</string>
@@ -110,7 +97,6 @@
     <string name="legend_goal">اكتمل الهدف</string>
     <string name="legend_partial">جزئي</string>
     <string name="legend_rest">يوم راحة</string>
-    <string name="legend_today">اليوم</string>
     <string name="history_title">سجل القراءة</string>
     <string name="history_finished">كتب مكتملة</string>
     <string name="history_reading">قيد القراءة</string>
@@ -143,9 +129,7 @@
     <string name="about_source">الشيفرة المصدرية</string>
     <string name="about_support">ادعم المشروع</string>
     <string name="about_license">الرخصة: GPL-3.0</string>
-    <string name="about_privacy">الخصوصية</string>
     <string name="about_description">دفتر قراءة محلي: هدف صفحات يومي، وسلسلة أيام، وأيام راحة، ومكتبتك الخاصة. كل شيء يبقى على جهازك.</string>
-    <string name="about_paypal_unavailable">غير متاح في هذه النسخة</string>
 
     <!-- الصلاحيات -->
     <string name="camera_rationale">تُستخدم الكاميرا فقط لتصوير غلاف الكتاب، ولا شيء يخرج من جهازك.</string>
@@ -157,14 +141,6 @@
     <string name="reminder_text">صفحات قليلة اليوم تُبقي سلسلتك حيّة.</string>
 
     <!-- الجموع -->
-    <plurals name="pages_count">
-        <item quantity="zero">لا صفحات</item>
-        <item quantity="one">صفحة واحدة</item>
-        <item quantity="two">صفحتان</item>
-        <item quantity="few">%1$d صفحات</item>
-        <item quantity="many">%1$d صفحة</item>
-        <item quantity="other">%1$d صفحة</item>
-    </plurals>
     <plurals name="days_count">
         <item quantity="zero">لا أيام</item>
         <item quantity="one">يوم واحد</item>
@@ -173,14 +149,6 @@
         <item quantity="many">%1$d يوماً</item>
         <item quantity="other">%1$d يوم</item>
     </plurals>
-    <plurals name="sessions_count">
-        <item quantity="zero">لا جلسات</item>
-        <item quantity="one">جلسة واحدة</item>
-        <item quantity="two">جلستان</item>
-        <item quantity="few">%1$d جلسات</item>
-        <item quantity="many">%1$d جلسة</item>
-        <item quantity="other">%1$d جلسة</item>
-    </plurals>
     <plurals name="quotes_count">
         <item quantity="zero">لا اقتباسات</item>
         <item quantity="one">اقتباس واحد</item>
@@ -188,13 +156,5 @@
         <item quantity="few">%1$d اقتباسات</item>
         <item quantity="many">%1$d اقتباساً</item>
         <item quantity="other">%1$d اقتباس</item>
-    </plurals>
-    <plurals name="books_count">
-        <item quantity="zero">لا كتب</item>
-        <item quantity="one">كتاب واحد</item>
-        <item quantity="two">كتابان</item>
-        <item quantity="few">%1$d كتب</item>
-        <item quantity="many">%1$d كتاباً</item>
-        <item quantity="other">%1$d كتاب</item>
     </plurals>
 </resources>

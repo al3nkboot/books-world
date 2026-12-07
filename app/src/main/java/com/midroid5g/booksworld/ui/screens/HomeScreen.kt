@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -101,8 +102,13 @@ fun HomeScreen(viewModel: AppViewModel, onOpenLibrary: () -> Unit) {
         ProgressRing(progress = progress, modifier = Modifier.size(220.dp)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "${todayPages} / ${settings.targetPages}",
-                    style = MaterialTheme.typography.displaySmall,
+                    text = stringResource(
+                        R.string.home_progress_label,
+                        todayPages,
+                        settings.targetPages,
+                    ),
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
                 )
                 Text(
                     text = stringResource(R.string.home_today),
@@ -136,9 +142,14 @@ fun HomeScreen(viewModel: AppViewModel, onOpenLibrary: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = stats.current.toString(),
+                        text = pluralStringResource(
+                            R.plurals.days_count,
+                            stats.current,
+                            stats.current,
+                        ),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
                     )
                     Text(
                         text = stringResource(R.string.home_streak_label),
