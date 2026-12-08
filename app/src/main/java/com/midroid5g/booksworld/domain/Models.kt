@@ -1,0 +1,30 @@
+package com.midroid5g.booksworld.domain
+
+import com.midroid5g.booksworld.data.Book
+
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+enum class CalendarType { GREGORIAN, HIJRI }
+
+enum class BookStatus { NEW, READING, FINISHED }
+
+data class Settings(
+    val targetPages: Int = 20,
+    val restDaysPerMonth: Int = 4,
+    val theme: ThemeMode = ThemeMode.SYSTEM,
+    val calendar: CalendarType = CalendarType.GREGORIAN,
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = 20,
+    val reminderMinute: Int = 0,
+)
+
+fun Book.status(): BookStatus = when {
+    currentPage <= 0 -> BookStatus.NEW
+    currentPage >= pageCount -> BookStatus.FINISHED
+    else -> BookStatus.READING
+}
+
+fun Book.progressPercent(): Int =
+    if (pageCount <= 0) 0 else (currentPage.coerceAtMost(pageCount) * 100 / pageCount)
+
+fun Book.remainingPages(): Int = (pageCount - currentPage).coerceAtLeast(0)
