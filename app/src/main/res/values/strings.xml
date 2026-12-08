@@ -93,12 +93,14 @@
     <string name="rating_enjoyment">Enjoyment</string>
     <string name="rating_none">Not rated</string>
     <string name="rating_criteria">Optional criteria</string>
+    <string name="rating_value">%1$d / %2$d</string>
     <string name="quotes_title">Quotes</string>
     <string name="quotes_all">All quotes</string>
     <string name="quotes_empty">No quotes yet.</string>
     <string name="quote_add">Add quote</string>
     <string name="quote_field">Quote</string>
     <string name="quote_page">Page (optional)</string>
+    <string name="quote_page_number">Page %1$d</string>
     <string name="quote_delete_title">Delete quote?</string>
     <string name="share_card">Share card</string>
     <string name="card_saved">Card saved to gallery</string>

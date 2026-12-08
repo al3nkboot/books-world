@@ -51,6 +51,7 @@ import com.midroid5g.booksworld.domain.StreakCalculator
 import com.midroid5g.booksworld.domain.status
 import com.midroid5g.booksworld.ui.AppViewModel
 import com.midroid5g.booksworld.ui.components.formatDay
+import com.midroid5g.booksworld.ui.components.formatNumber
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -309,7 +310,7 @@ private fun DayCell(date: LocalDate, type: CalendarType, today: LocalDate, state
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = Calendars.dayOfMonth(date, type).toString(),
+            text = formatNumber(Calendars.dayOfMonth(date, type)),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal,
             color = textColor,

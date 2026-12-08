@@ -108,7 +108,7 @@ fun ExperienceScreen(
                                     text = if (rating == 0) {
                                         stringResource(R.string.rating_none)
                                     } else {
-                                        "$rating / 5"
+                                        stringResource(R.string.rating_value, rating, 5)
                                     },
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,

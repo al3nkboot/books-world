@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.midroid5g.booksworld.R
 import com.midroid5g.booksworld.ui.AppViewModel
 import com.midroid5g.booksworld.ui.components.EmptyState
+import com.midroid5g.booksworld.ui.components.formatNumber
 
 @Composable
 fun QuotesScreen(viewModel: AppViewModel) {
@@ -50,7 +51,7 @@ fun QuotesScreen(viewModel: AppViewModel) {
                     Text(
                         text = buildString {
                             append(titles[quote.bookId].orEmpty())
-                            quote.pageNumber?.let { append(" — ").append(it) }
+                            quote.pageNumber?.let { append(" — ").append(formatNumber(it)) }
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

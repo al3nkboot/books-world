@@ -57,7 +57,7 @@
     <string name="home_month_title">هذا الشهر</string>
     <string name="home_book_finished">أتممت الكتاب، أحسنت!</string>
     <string name="home_add_pages">الصفحات</string>
-    <string name="home_add_amount">+%1$d</string>
+    <string name="home_add_amount">&#x2066;+%1$d&#x2069;</string>
 
     <!-- المكتبة -->
     <string name="library_search_hint">ابحث بالعنوان أو المؤلف</string>
@@ -86,7 +86,7 @@
         <item quantity="many">%1$d من %2$d صفحة</item>
         <item quantity="other">%1$d من %2$d صفحة</item>
     </plurals>
-    <string name="book_progress_percent">%1$d%%</string>
+    <string name="book_progress_percent">%1$d٪</string>
     <string name="book_sessions_title">الجلسات</string>
     <string name="book_sessions_empty">لا جلسات بعد.</string>
     <string name="book_delete_title">حذف الكتاب؟</string>
@@ -113,12 +113,14 @@
     <string name="rating_enjoyment">المتعة</string>
     <string name="rating_none">بلا تقييم</string>
     <string name="rating_criteria">معايير اختيارية</string>
+    <string name="rating_value">%1$d / %2$d</string>
     <string name="quotes_title">الاقتباسات</string>
     <string name="quotes_all">كل الاقتباسات</string>
     <string name="quotes_empty">لا اقتباسات بعد.</string>
     <string name="quote_add">إضافة اقتباس</string>
     <string name="quote_field">الاقتباس</string>
     <string name="quote_page">الصفحة (اختياري)</string>
+    <string name="quote_page_number">الصفحة %1$d</string>
     <string name="quote_delete_title">حذف الاقتباس؟</string>
     <string name="share_card">بطاقة المشاركة</string>
     <string name="card_saved">حُفظت البطاقة في المعرض</string>

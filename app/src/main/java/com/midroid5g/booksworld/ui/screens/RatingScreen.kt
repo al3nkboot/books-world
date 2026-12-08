@@ -154,7 +154,7 @@ fun RatingScreen(viewModel: AppViewModel, bookId: Long) {
                             Text(text = quote.text, style = MaterialTheme.typography.bodyLarge)
                             quote.pageNumber?.let { page ->
                                 Text(
-                                    text = stringResource(R.string.quote_page) + " $page",
+                                    text = stringResource(R.string.quote_page_number, page),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
