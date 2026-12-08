@@ -21,6 +21,21 @@ class StreakCalculatorTest {
         calendar = calendar,
     )
 
+    /**
+     * Builds [count] consecutive goal days ending at [end], keeping insertion order either
+     * descending (newest first, like the DB) or ascending.
+     */
+    private fun streakDays(
+        end: String,
+        count: Int,
+        descending: Boolean,
+    ): Map<String, Int> {
+        val last = LocalDate.parse(end)
+        val dates = (0 until count).map { last.minusDays(it.toLong()) }
+        val ordered = if (descending) dates else dates.reversed()
+        return ordered.associateTo(linkedMapOf()) { it.toString() to 20 }
+    }
+
     @Test
     fun consecutiveGoalDaysFormAStreak() {
         val stats = compute(
@@ -142,6 +157,56 @@ class StreakCalculatorTest {
             restDays = 4,
         )
         assertEquals(1, stats.current)
+        assertEquals(0, stats.restUsedThisMonth)
+        assertEquals(4, stats.restRemaining)
+    }
+
+    @Test
+    fun descendingThirtySevenDayStreakCountsEveryDay() {
+        // Sessions arrive newest-first from the DB, so the map is in descending order.
+        val stats = compute(
+            today = "2026-12-07",
+            pages = streakDays(end = "2026-12-07", count = 37, descending = true),
+        )
+        assertEquals(37, stats.current)
+        assertEquals(0, stats.restUsedThisMonth)
+        assertEquals(4, stats.restRemaining)
+    }
+
+    @Test
+    fun ascendingThirtySevenDayStreakCountsEveryDay() {
+        val stats = compute(
+            today = "2026-12-07",
+            pages = streakDays(end = "2026-12-07", count = 37, descending = false),
+        )
+        assertEquals(37, stats.current)
+        assertEquals(0, stats.restUsedThisMonth)
+        assertEquals(4, stats.restRemaining)
+    }
+
+    @Test
+    fun gapBreaksADescendingStreakWhenThereIsNoRestBudget() {
+        val pages = linkedMapOf(
+            "2026-12-07" to 20,
+            "2026-12-06" to 20,
+            "2026-12-05" to 20,
+            "2026-12-04" to 0,
+            "2026-12-03" to 20,
+            "2026-12-02" to 20,
+        )
+        val stats = compute(today = "2026-12-07", pages = pages, restDays = 0)
+        assertEquals(3, stats.current)
+        assertEquals(0, stats.restUsedThisMonth)
+        assertEquals(0, stats.restRemaining)
+    }
+
+    @Test
+    fun todayNotYetReadKeepsADescendingStreakFromYesterday() {
+        val stats = compute(
+            today = "2026-12-07",
+            pages = streakDays(end = "2026-12-06", count = 10, descending = true),
+        )
+        assertEquals(10, stats.current)
         assertEquals(0, stats.restUsedThisMonth)
         assertEquals(4, stats.restRemaining)
     }
