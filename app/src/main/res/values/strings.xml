@@ -22,20 +22,30 @@
 
     <!-- Home -->
     <string name="home_today">Today</string>
-    <string name="home_progress_label">%1$d of %2$d pages</string>
-    <string name="home_remaining">%1$d pages left today</string>
+    <plurals name="home_progress_label">
+        <item quantity="one">%1$d of %2$d page</item>
+        <item quantity="other">%1$d of %2$d pages</item>
+    </plurals>
+    <plurals name="home_remaining">
+        <item quantity="one">%1$d page left today</item>
+        <item quantity="other">%1$d pages left today</item>
+    </plurals>
     <string name="home_goal_done">Daily goal reached</string>
     <string name="home_streak_label">Current streak</string>
     <string name="home_rest_remaining">Rest days left this month: %1$d</string>
     <string name="home_rest_none">No rest days left this month</string>
     <string name="home_log_pages">Log pages</string>
     <string name="home_custom_pages">Custom</string>
-    <string name="home_logged">%1$d pages logged</string>
+    <plurals name="home_logged">
+        <item quantity="one">%1$d page logged</item>
+        <item quantity="other">%1$d pages logged</item>
+    </plurals>
     <string name="home_choose_book">Choose a book</string>
     <string name="home_no_active_book">Add a book to start logging pages.</string>
     <string name="home_month_title">This month</string>
     <string name="home_book_finished">Book finished. Well done!</string>
     <string name="home_add_pages">Pages</string>
+    <string name="home_add_amount">+%1$d</string>
 
     <!-- Library -->
     <string name="library_search_hint">Search title or author</string>
@@ -56,14 +66,20 @@
     <string name="book_status_new">New</string>
     <string name="book_status_reading">Reading</string>
     <string name="book_status_finished">Finished</string>
-    <string name="book_pages_progress">%1$d of %2$d pages</string>
+    <plurals name="book_pages_progress">
+        <item quantity="one">%1$d of %2$d page</item>
+        <item quantity="other">%1$d of %2$d pages</item>
+    </plurals>
     <string name="book_progress_percent">%1$d%%</string>
     <string name="book_sessions_title">Sessions</string>
     <string name="book_sessions_empty">No sessions yet.</string>
     <string name="book_delete_title">Delete book?</string>
     <string name="book_delete_message">This removes the book, its sessions, quotes, ratings and cover.</string>
     <string name="book_not_found">Book not found</string>
-    <string name="book_session_pages">%1$d pages</string>
+    <plurals name="book_session_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
     <string name="book_details">Book details</string>
     <string name="book_no_author">Unknown author</string>
 

@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.midroid5g.booksworld.R
@@ -93,8 +94,9 @@ fun BookDetailScreen(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = stringResource(
-                        R.string.book_pages_progress,
+                    text = pluralStringResource(
+                        R.plurals.book_pages_progress,
+                        current.pageCount,
                         current.currentPage,
                         current.pageCount,
                     ),
@@ -155,7 +157,11 @@ fun BookDetailScreen(
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Text(
-                            text = stringResource(R.string.book_session_pages, session.pagesRead),
+                            text = pluralStringResource(
+                                R.plurals.book_session_pages,
+                                session.pagesRead,
+                                session.pagesRead,
+                            ),
                             style = MaterialTheme.typography.labelLarge,
                         )
                     }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">عالم الكتب</string>
 
     <!-- التنقّل -->
@@ -22,20 +22,42 @@
 
     <!-- الرئيسية -->
     <string name="home_today">اليوم</string>
-    <string name="home_progress_label">%1$d من %2$d صفحة</string>
-    <string name="home_remaining">بقي %1$d صفحة اليوم</string>
+    <plurals name="home_progress_label">
+        <item quantity="zero">%1$d من %2$d صفحة</item>
+        <item quantity="one">%1$d من %2$d صفحة</item>
+        <item quantity="two">%1$d من %2$d صفحة</item>
+        <item quantity="few">%1$d من %2$d صفحات</item>
+        <item quantity="many">%1$d من %2$d صفحة</item>
+        <item quantity="other">%1$d من %2$d صفحة</item>
+    </plurals>
+    <plurals name="home_remaining" tools:ignore="StringFormatCount">
+        <item quantity="zero">بقي %1$d صفحة اليوم</item>
+        <item quantity="one">بقيت صفحة واحدة اليوم</item>
+        <item quantity="two">بقيت صفحتان اليوم</item>
+        <item quantity="few">بقيت %1$d صفحات اليوم</item>
+        <item quantity="many">بقيت %1$d صفحة اليوم</item>
+        <item quantity="other">بقيت %1$d صفحة اليوم</item>
+    </plurals>
     <string name="home_goal_done">أكملت هدف اليوم</string>
     <string name="home_streak_label">السلسلة الحالية</string>
     <string name="home_rest_remaining">أيام الراحة المتبقية هذا الشهر: %1$d</string>
     <string name="home_rest_none">لا أيام راحة متبقية هذا الشهر</string>
     <string name="home_log_pages">تسجيل الصفحات</string>
     <string name="home_custom_pages">عدد مخصّص</string>
-    <string name="home_logged">سجّلت %1$d صفحة</string>
+    <plurals name="home_logged" tools:ignore="StringFormatCount">
+        <item quantity="zero">سجّلت %1$d صفحة</item>
+        <item quantity="one">سجّلت صفحة واحدة</item>
+        <item quantity="two">سجّلت صفحتين</item>
+        <item quantity="few">سجّلت %1$d صفحات</item>
+        <item quantity="many">سجّلت %1$d صفحة</item>
+        <item quantity="other">سجّلت %1$d صفحة</item>
+    </plurals>
     <string name="home_choose_book">اختر كتاباً</string>
     <string name="home_no_active_book">أضف كتاباً لتبدأ تسجيل صفحاتك.</string>
     <string name="home_month_title">هذا الشهر</string>
     <string name="home_book_finished">أتممت الكتاب، أحسنت!</string>
     <string name="home_add_pages">الصفحات</string>
+    <string name="home_add_amount">+%1$d</string>
 
     <!-- المكتبة -->
     <string name="library_search_hint">ابحث بالعنوان أو المؤلف</string>
@@ -56,14 +78,28 @@
     <string name="book_status_new">جديد</string>
     <string name="book_status_reading">قيد القراءة</string>
     <string name="book_status_finished">مكتمل</string>
-    <string name="book_pages_progress">%1$d من %2$d صفحة</string>
+    <plurals name="book_pages_progress">
+        <item quantity="zero">%1$d من %2$d صفحة</item>
+        <item quantity="one">%1$d من %2$d صفحة</item>
+        <item quantity="two">%1$d من %2$d صفحة</item>
+        <item quantity="few">%1$d من %2$d صفحات</item>
+        <item quantity="many">%1$d من %2$d صفحة</item>
+        <item quantity="other">%1$d من %2$d صفحة</item>
+    </plurals>
     <string name="book_progress_percent">%1$d%%</string>
     <string name="book_sessions_title">الجلسات</string>
     <string name="book_sessions_empty">لا جلسات بعد.</string>
     <string name="book_delete_title">حذف الكتاب؟</string>
     <string name="book_delete_message">سيُحذف الكتاب مع جلساته واقتباساته وتقييماته وغلافه.</string>
     <string name="book_not_found">الكتاب غير موجود</string>
-    <string name="book_session_pages">%1$d صفحة</string>
+    <plurals name="book_session_pages" tools:ignore="StringFormatCount">
+        <item quantity="zero">%1$d صفحة</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%1$d صفحات</item>
+        <item quantity="many">%1$d صفحة</item>
+        <item quantity="other">%1$d صفحة</item>
+    </plurals>
     <string name="book_details">تفاصيل الكتاب</string>
     <string name="book_no_author">مؤلف غير معروف</string>
 

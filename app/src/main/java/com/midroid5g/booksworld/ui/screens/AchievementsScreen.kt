@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -358,7 +359,12 @@ private fun HistoryBookRow(book: Book) {
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = stringResource(R.string.book_pages_progress, book.currentPage, book.pageCount),
+                text = pluralStringResource(
+                    R.plurals.book_pages_progress,
+                    book.pageCount,
+                    book.currentPage,
+                    book.pageCount,
+                ),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -387,7 +393,11 @@ private fun SessionRow(session: ReadingSession, bookTitle: String) {
             )
         }
         Text(
-            text = stringResource(R.string.book_session_pages, session.pagesRead),
+            text = pluralStringResource(
+                R.plurals.book_session_pages,
+                session.pagesRead,
+                session.pagesRead,
+            ),
             style = MaterialTheme.typography.labelLarge,
         )
     }

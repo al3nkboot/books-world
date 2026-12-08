@@ -102,8 +102,9 @@ fun HomeScreen(viewModel: AppViewModel, onOpenLibrary: () -> Unit) {
         ProgressRing(progress = progress, modifier = Modifier.size(220.dp)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = stringResource(
-                        R.string.home_progress_label,
+                    text = pluralStringResource(
+                        R.plurals.home_progress_label,
+                        settings.targetPages,
                         todayPages,
                         settings.targetPages,
                     ),
@@ -119,8 +120,9 @@ fun HomeScreen(viewModel: AppViewModel, onOpenLibrary: () -> Unit) {
                     text = if (todayPages >= settings.targetPages) {
                         stringResource(R.string.home_goal_done)
                     } else {
-                        stringResource(
-                            R.string.home_remaining,
+                        pluralStringResource(
+                            R.plurals.home_remaining,
+                            (settings.targetPages - todayPages).coerceAtLeast(0),
                             (settings.targetPages - todayPages).coerceAtLeast(0),
                         )
                     },
@@ -222,7 +224,7 @@ fun HomeScreen(viewModel: AppViewModel, onOpenLibrary: () -> Unit) {
                                 enabled = selectedBook != null,
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text("+$amount")
+                                Text(stringResource(R.string.home_add_amount, amount))
                             }
                         }
                     }

@@ -145,10 +145,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     finishedAt = if (finished) book.finishedAt ?: System.currentTimeMillis() else book.finishedAt,
                 ),
             )
-            message.value = app.getString(
-                if (finished) R.string.home_book_finished else R.string.home_logged,
-                allowed,
-            )
+            message.value = if (finished) {
+                app.getString(R.string.home_book_finished)
+            } else {
+                app.resources.getQuantityString(R.plurals.home_logged, allowed, allowed)
+            }
         }
     }
 
