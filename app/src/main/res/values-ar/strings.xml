@@ -40,8 +40,14 @@
     </plurals>
     <string name="home_goal_done">أكملت هدف اليوم</string>
     <string name="home_streak_label">السلسلة الحالية</string>
-    <string name="home_rest_remaining">أيام الراحة المتبقية هذا الشهر: %1$d</string>
-    <string name="home_rest_none">لا أيام راحة متبقية هذا الشهر</string>
+    <plurals name="home_rest_remaining" tools:ignore="StringFormatCount">
+        <item quantity="zero">لا أيام راحة متبقية هذا الشهر</item>
+        <item quantity="one">بقي يوم راحة واحد هذا الشهر</item>
+        <item quantity="two">بقي يومان للراحة هذا الشهر</item>
+        <item quantity="few">بقيت %1$d أيام راحة هذا الشهر</item>
+        <item quantity="many">بقي %1$d يوماً للراحة هذا الشهر</item>
+        <item quantity="other">بقي %1$d يوم راحة هذا الشهر</item>
+    </plurals>
     <string name="home_log_pages">تسجيل الصفحات</string>
     <string name="home_custom_pages">عدد مخصّص</string>
     <plurals name="home_logged" tools:ignore="StringFormatCount">

@@ -21,10 +21,10 @@ import java.io.File
 /** Shows a book cover either from the app's internal path or from a freshly picked uri. */
 @Composable
 fun CoverImage(
+    modifier: Modifier = Modifier,
     path: String? = null,
     uri: Uri? = null,
     contentDescription: String? = null,
-    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val bitmap by produceState<ImageBitmap?>(initialValue = null, path, uri) {

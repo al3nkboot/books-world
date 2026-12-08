@@ -42,6 +42,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.midroid5g.booksworld.BuildConfig
 import com.midroid5g.booksworld.R
+import com.midroid5g.booksworld.ui.components.localizeDigits
+import com.midroid5g.booksworld.ui.components.normalizeDigits
 import com.midroid5g.booksworld.ui.AppViewModel
 import com.midroid5g.booksworld.ui.components.CoverImage
 import java.io.File
@@ -155,8 +157,8 @@ fun BookEditScreen(
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
-            value = pages,
-            onValueChange = { text -> pages = text.filter { it.isDigit() }.take(5) },
+            value = localizeDigits(pages),
+            onValueChange = { text -> pages = normalizeDigits(text).filter { it.isDigit() }.take(5) },
             label = { Text(stringResource(R.string.field_page_count)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
