@@ -1,7 +1,6 @@
 package com.midroid5g.booksworld.ui.screens
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.midroid5g.booksworld.BuildConfig
 import com.midroid5g.booksworld.R
+import androidx.core.net.toUri
 
 
 @Composable
@@ -72,7 +72,7 @@ fun AboutScreen() {
         Button(
             onClick = {
                 context.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/al3nkboot/books-world")),
+                    Intent(Intent.ACTION_VIEW, "https://github.com/al3nkboot/books-world".toUri()),
                 )
             },
             modifier = Modifier.fillMaxWidth(),
@@ -91,7 +91,7 @@ fun AboutScreen() {
         if (BuildConfig.PAYPAL_URL.isNotBlank()) {
             OutlinedButton(
                 onClick = {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PAYPAL_URL)))
+                    context.startActivity(Intent(Intent.ACTION_VIEW, BuildConfig.PAYPAL_URL.toUri()))
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {

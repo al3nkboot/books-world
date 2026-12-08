@@ -43,12 +43,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.midroid5g.booksworld.R
+import com.midroid5g.booksworld.ui.components.localizeDigits
+import com.midroid5g.booksworld.ui.components.normalizeDigits
 import com.midroid5g.booksworld.domain.CalendarType
 import com.midroid5g.booksworld.domain.ThemeMode
 import com.midroid5g.booksworld.ui.AppViewModel
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import com.midroid5g.booksworld.ui.components.formatNumber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,13 +121,13 @@ fun SettingsScreen(viewModel: AppViewModel, onAbout: () -> Unit) {
         SettingsCard(title = stringResource(R.string.settings_target)) {
             SettingRow(
                 title = stringResource(R.string.settings_target),
-                value = settings.targetPages.toString(),
+                value = formatNumber(settings.targetPages),
                 onClick = { editTarget = true },
             )
             HorizontalDivider()
             SettingRow(
                 title = stringResource(R.string.settings_rest_days),
-                value = settings.restDaysPerMonth.toString(),
+                value = formatNumber(settings.restDaysPerMonth),
                 onClick = { editRest = true },
             )
             HorizontalDivider()
@@ -306,8 +309,8 @@ private fun NumberDialog(
         title = { Text(title) },
         text = {
             OutlinedTextField(
-                value = text,
-                onValueChange = { value -> text = value.filter { it.isDigit() }.take(3) },
+                value = localizeDigits(text),
+                onValueChange = { value -> text = normalizeDigits(value).filter { it.isDigit() }.take(3) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )

@@ -1,6 +1,6 @@
 # Data safety answers — Books World
 
-Play Console → App content → Data safety. This file records the answers to enter for version 1.0.0. **The form has not been submitted.**
+Play Console → App content → Data safety. This file records the answers to enter for version 1.0.2. **The form has not been submitted.**
 
 <div dir="rtl">
 

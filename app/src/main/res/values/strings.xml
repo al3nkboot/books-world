@@ -32,8 +32,10 @@
     </plurals>
     <string name="home_goal_done">Daily goal reached</string>
     <string name="home_streak_label">Current streak</string>
-    <string name="home_rest_remaining">Rest days left this month: %1$d</string>
-    <string name="home_rest_none">No rest days left this month</string>
+    <plurals name="home_rest_remaining">
+        <item quantity="one">%1$d rest day left this month</item>
+        <item quantity="other">%1$d rest days left this month</item>
+    </plurals>
     <string name="home_log_pages">Log pages</string>
     <string name="home_custom_pages">Custom</string>
     <plurals name="home_logged">

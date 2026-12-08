@@ -6,6 +6,7 @@ import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoField
 import java.util.Locale
+import java.time.format.DecimalStyle
 
 /** A month in either the Gregorian or the Hijri calendar. [month] is 1-based. */
 data class CalendarMonth(val year: Int, val month: Int)
@@ -49,7 +50,7 @@ object Calendars {
             CalendarType.GREGORIAN -> pattern
             CalendarType.HIJRI -> pattern.withChronology(HijrahChronology.INSTANCE)
         }
-        return formatter.format(start(month, type))
+        return formatter.withDecimalStyle(DecimalStyle.of(locale)).format(start(month, type))
     }
 
     fun monthLength(date: LocalDate, type: CalendarType): Int = length(of(date, type), type)

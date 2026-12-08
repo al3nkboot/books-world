@@ -1,0 +1,19 @@
+Books World is a local reading journal that keeps you reading every day.
+
+A daily page goal, one-tap logging, a star for every completed day, a streak calculated from your own sessions, and monthly rest days that do not break it.
+
+Your library in one place: add books, set a cover from the camera or from your photos, and follow your progress in each book. Every book can take a star rating with optional criteria, and quotes saved with their page number.
+
+A clean reading card you can share through the system sheet or save to your gallery.
+
+A monthly achievements calendar, Gregorian or Hijri, that marks each day as goal met, partial or rest, with a full reading history below it.
+
+An optional daily reminder at the time you choose.
+
+Privacy first: everything stays on your device. No account, no server, no ads, no analytics, and no internet permission at all, so the app cannot reach the network.
+
+Single-file backups you create whenever you want, and restore whenever you need.
+
+Permissions and why: the camera only to photograph a book cover, notifications only for the optional daily reminder, and boot completed only to reschedule that reminder after a restart.
+
+Free and open source under the GNU General Public License, version 3.

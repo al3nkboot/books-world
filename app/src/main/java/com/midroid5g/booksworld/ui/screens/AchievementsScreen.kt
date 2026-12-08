@@ -57,6 +57,7 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
+import androidx.compose.runtime.mutableIntStateOf
 
 @Composable
 fun AchievementsScreen(viewModel: AppViewModel) {
@@ -82,8 +83,8 @@ fun AchievementsScreen(viewModel: AppViewModel) {
     }
 
     var type by remember(settings.calendar) { mutableStateOf(settings.calendar) }
-    var year by remember(type) { mutableStateOf(Calendars.of(today, type).year) }
-    var month by remember(type) { mutableStateOf(Calendars.of(today, type).month) }
+    var year by remember(type) { mutableIntStateOf(Calendars.of(today, type).year) }
+    var month by remember(type) { mutableIntStateOf(Calendars.of(today, type).month) }
     val shown = CalendarMonth(year, month)
 
     val finished = books.filter { it.status() == BookStatus.FINISHED }
@@ -92,7 +93,12 @@ fun AchievementsScreen(viewModel: AppViewModel) {
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            start = 16.dp,
+            top = 16.dp,
+            end = 16.dp,
+            bottom = 96.dp,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {

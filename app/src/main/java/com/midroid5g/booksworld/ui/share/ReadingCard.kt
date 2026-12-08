@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
@@ -23,6 +22,9 @@ import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.core.content.FileProvider
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withTranslation
 import androidx.core.content.res.ResourcesCompat
 import com.midroid5g.booksworld.BuildConfig
 import com.midroid5g.booksworld.R
@@ -44,12 +46,12 @@ object ReadingCard {
     private const val AMBER = "#A9701C"
 
     fun render(context: Context, book: Book): Bitmap {
-        val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(WIDTH, HEIGHT)
         val canvas = Canvas(bitmap)
-        canvas.drawColor(Color.parseColor(PAPER))
+        canvas.drawColor(PAPER.toColorInt())
 
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.color = Color.parseColor(AMBER)
+        paint.color = AMBER.toColorInt()
         canvas.drawRect(0f, 0f, WIDTH.toFloat(), 18f, paint)
         canvas.drawRect(0f, HEIGHT - 18f, WIDTH.toFloat(), HEIGHT.toFloat(), paint)
 
@@ -74,7 +76,7 @@ object ReadingCard {
         val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = semiBold ?: Typeface.SERIF
             textSize = 56f
-            color = Color.parseColor(INK)
+            color = INK.toColorInt()
             textLocale = locale
         }
         val titleLayout = StaticLayout.Builder
@@ -85,17 +87,14 @@ object ReadingCard {
             .setMaxLines(4)
             .setEllipsize(TextUtils.TruncateAt.END)
             .build()
-        canvas.save()
-        canvas.translate(textLeft, coverTop + 20f)
-        titleLayout.draw(canvas)
-        canvas.restore()
+        canvas.withTranslation(textLeft, coverTop + 20f) { titleLayout.draw(this) }
 
         var y = coverTop + 20f + titleLayout.height + 28f
         book.author?.takeIf { it.isNotBlank() }?.let { author ->
             val authorPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = regular ?: Typeface.SANS_SERIF
                 textSize = 38f
-                color = Color.parseColor(INK_MUTED)
+                color = INK_MUTED.toColorInt()
                 textLocale = locale
             }
             val authorLayout = StaticLayout.Builder
@@ -104,10 +103,7 @@ object ReadingCard {
                 .setEllipsize(TextUtils.TruncateAt.END)
                 .setTextDirection(TextDirectionHeuristics.ANYRTL_LTR)
                 .build()
-            canvas.save()
-            canvas.translate(textLeft, y)
-            authorLayout.draw(canvas)
-            canvas.restore()
+            canvas.withTranslation(textLeft, y) { authorLayout.draw(this) }
             y += authorLayout.height + 24f
         }
 
@@ -126,7 +122,7 @@ object ReadingCard {
             typeface = semiBold ?: Typeface.SERIF
             textSize = 40f
             textAlign = Paint.Align.CENTER
-            color = Color.parseColor(AMBER)
+            color = AMBER.toColorInt()
             textLocale = locale
         }
         canvas.drawText(
@@ -169,7 +165,7 @@ object ReadingCard {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         paint.style = if (filled) Paint.Style.FILL else Paint.Style.STROKE
         paint.strokeWidth = 3f
-        paint.color = Color.parseColor(AMBER)
+        paint.color = AMBER.toColorInt()
         canvas.drawPath(path, paint)
     }
 

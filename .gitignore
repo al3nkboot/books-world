@@ -20,3 +20,6 @@ keystore.properties
 
 # Local build outputs
 dist/
+
+# Local-only screenshot seeder, never shipped
+app/src/main/java/com/midroid5g/booksworld/DebugSeed.kt

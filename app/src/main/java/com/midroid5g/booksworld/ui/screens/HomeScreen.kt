@@ -55,6 +55,8 @@ import com.midroid5g.booksworld.ui.components.ProgressRing
 import java.time.LocalDate
 import java.time.temporal.WeekFields
 import java.util.Locale
+import com.midroid5g.booksworld.ui.components.formatNumber
+import androidx.compose.runtime.mutableLongStateOf
 
 @Composable
 fun HomeScreen(viewModel: AppViewModel, onOpenLibrary: () -> Unit) {
@@ -85,7 +87,7 @@ fun HomeScreen(viewModel: AppViewModel, onOpenLibrary: () -> Unit) {
     }
 
     val activeBooks = books.filter { it.status() != BookStatus.FINISHED }
-    var selectedId by rememberSaveable { mutableStateOf(0L) }
+    var selectedId by rememberSaveable { mutableLongStateOf(0L) }
     val selectedBook = when {
         activeBooks.size == 1 -> activeBooks.first()
         else -> activeBooks.firstOrNull { it.id == selectedId }
@@ -167,8 +169,9 @@ fun HomeScreen(viewModel: AppViewModel, onOpenLibrary: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = (settings.restDaysPerMonth - stats.restUsedThisMonth).coerceAtLeast(0)
-                            .toString(),
+                        text = formatNumber(
+                            (settings.restDaysPerMonth - stats.restUsedThisMonth).coerceAtLeast(0),
+                        ),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -259,19 +262,15 @@ fun HomeScreen(viewModel: AppViewModel, onOpenLibrary: () -> Unit) {
                     restDays = stats.restDays,
                     calendarType = settings.calendar,
                 )
-                if (stats.restRemaining == 0) {
-                    Text(
-                        text = stringResource(R.string.home_rest_none),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.home_rest_remaining, stats.restRemaining),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.home_rest_remaining,
+                        stats.restRemaining,
+                        stats.restRemaining,
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
