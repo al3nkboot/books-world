@@ -18,7 +18,7 @@ jobs:
           java-version: "17"
 
       - name: Test, lint and build
-        run: ./gradlew testDebugUnitTest lintGithubDebug lintPlayDebug assembleGithubDebug assemblePlayDebug --no-daemon
+        run: ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest lintGithubDebug lintPlayDebug assembleGithubDebug assemblePlayDebug --no-daemon
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
