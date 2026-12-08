@@ -24,7 +24,9 @@ object StreakCalculator {
         restDaysPerMonth: Int,
         calendar: CalendarType,
     ): StreakStats {
-        val firstRead = pagesByDay.entries.firstOrNull { it.value > 0 }?.key
+        // The map order is not guaranteed (sessions arrive ordered by readOn DESC), so derive the
+        // earliest reading day explicitly instead of trusting the first entry.
+        val firstRead = pagesByDay.filterValues { it > 0 }.keys.minOrNull()
             ?: pagesByDay.keys.minOrNull()
             ?: return StreakStats(restRemaining = restDaysPerMonth.coerceAtLeast(0))
 
