@@ -44,7 +44,8 @@
 
 ## الدعم
 
-إن أفادك التطبيق ووددت دعم المشروع، فرابط الدعم في ملف التمويل أدناه وفي شاشة عن التطبيق في نسخة المصدر.
+إن أفادك التطبيق ووددت دعم المشروع، فاستخدم رابط الدعم المباشر:
+https://paypal.me/Midroid5G
 
 @midroid5G · 2026
 
@@ -77,6 +78,6 @@ GPL-3.0. Copyright (C) 2026 @midroid5G.
 
 ### Support
 
-The support link lives in `.github/FUNDING.yml` and in the About screen of the source flavor.
+You can support the project directly at https://paypal.me/Midroid5G or via @midroid5G.
 
 Books World · @midroid5G · 2026

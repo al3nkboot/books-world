@@ -17,14 +17,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Unit tests
-        run: ./gradlew test --no-daemon
-
-      - name: Build debug APK
-        run: ./gradlew assembleGithubDebug --no-daemon
+      - name: Test, lint and build
+        run: ./gradlew testDebugUnitTest lintGithubDebug lintPlayDebug assembleGithubDebug assemblePlayDebug --no-daemon
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
