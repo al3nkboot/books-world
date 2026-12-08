@@ -66,6 +66,44 @@ data class BackupCriterion(
     val stars: Int,
 )
 
+object BackupValidator {
+
+    fun validate(payload: BackupPayload): Boolean {
+        if (payload.backupVersion != 1) return false
+        if (payload.settings.targetPages <= 0) return false
+
+        val bookIds = payload.books.map { it.id }
+        if (bookIds.distinct().size != bookIds.size) return false
+        val knownBooks = bookIds.toSet()
+
+        if (payload.sessions.map { it.id }.distinct().size != payload.sessions.size) return false
+        if (payload.quotes.map { it.id }.distinct().size != payload.quotes.size) return false
+        if (payload.criteria.map { it.bookId to it.key }.distinct().size != payload.criteria.size) {
+            return false
+        }
+
+        if (payload.books.any {
+                it.pageCount <= 0 || it.currentPage < 0 || it.currentPage > it.pageCount
+            }
+        ) {
+            return false
+        }
+        if (payload.books.any { book ->
+                book.coverBase64 != null &&
+                    runCatching { BackupMapper.coverBytes(book) }.getOrNull() == null
+            }
+        ) {
+            return false
+        }
+
+        if (payload.sessions.any { it.bookId !in knownBooks || it.pagesRead < 0 }) return false
+        if (payload.quotes.any { it.bookId !in knownBooks }) return false
+        if (payload.criteria.any { it.bookId !in knownBooks || it.stars !in 0..5 }) return false
+
+        return true
+    }
+}
+
 object BackupCodec {
 
     private val json = Json {

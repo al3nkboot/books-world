@@ -52,23 +52,30 @@ class BackupRepository(
         } ?: return false
 
         val payload = BackupCodec.decode(text) ?: return false
+        if (!BackupValidator.validate(payload)) return false
+
+        val coverBytes = payload.books.associate { it.id to BackupMapper.coverBytes(it) }
 
         return try {
             withContext(Dispatchers.IO) {
-                covers.clearAll()
                 database.withTransaction {
                     dao.clearCriterionRatings()
                     dao.clearQuotes()
                     dao.clearSessions()
                     dao.clearBooks()
                     payload.books.forEach { book ->
-                        val bytes = BackupMapper.coverBytes(book)
-                        val path = if (bytes != null) covers.save(book.id, bytes) else null
-                        dao.insertBook(BackupMapper.toBook(book, path))
+                        dao.insertBook(BackupMapper.toBook(book, null))
                     }
                     payload.sessions.forEach { dao.insertSession(BackupMapper.toSession(it)) }
                     payload.quotes.forEach { dao.insertQuote(BackupMapper.toQuote(it)) }
                     payload.criteria.forEach { dao.insertCriterionRating(BackupMapper.toRating(it)) }
+                }
+                covers.clearAll()
+                coverBytes.forEach { (id, bytes) ->
+                    if (bytes != null) {
+                        val path = covers.save(id, bytes)
+                        if (path != null) dao.updateCoverPath(id, path)
+                    }
                 }
             }
             settings.save(BackupMapper.toSettings(payload.settings))

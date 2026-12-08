@@ -28,6 +28,9 @@ interface ReadingDao {
     @Update
     suspend fun updateBook(book: Book)
 
+    @Query("UPDATE books SET coverInternalPath = :path WHERE id = :id")
+    suspend fun updateCoverPath(id: Long, path: String?)
+
     @Query("DELETE FROM books WHERE id = :id")
     suspend fun deleteBook(id: Long)
 
