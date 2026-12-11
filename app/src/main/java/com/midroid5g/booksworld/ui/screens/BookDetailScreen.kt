@@ -1,5 +1,6 @@
 package com.midroid5g.booksworld.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -22,11 +24,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,13 +39,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.midroid5g.booksworld.R
+import com.midroid5g.booksworld.data.ReadingSession
+import com.midroid5g.booksworld.domain.CalendarType
 import com.midroid5g.booksworld.domain.progressPercent
 import com.midroid5g.booksworld.domain.status
 import com.midroid5g.booksworld.ui.AppViewModel
 import com.midroid5g.booksworld.ui.components.CoverImage
+import com.midroid5g.booksworld.ui.components.SessionDateField
 import com.midroid5g.booksworld.ui.components.formatDay
+import com.midroid5g.booksworld.ui.components.normalizeDigits
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 
@@ -55,7 +64,9 @@ fun BookDetailScreen(
     val book by remember(bookId) { viewModel.bookFlow(bookId) }.collectAsState(initial = null)
     val sessions by viewModel.sessions.collectAsState()
     val bookSessions = sessions.filter { it.bookId == bookId }
+    val settings by viewModel.settings.collectAsState()
     var confirmDelete by remember { mutableStateOf(false) }
+    var editingSession by remember { mutableStateOf<ReadingSession?>(null) }
 
     val current = book
     if (current == null) {
@@ -151,7 +162,11 @@ fun BookDetailScreen(
                 )
             } else {
                 bookSessions.forEach { session ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { editingSession = session },
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -160,22 +175,55 @@ fun BookDetailScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = formatDay(session.readOn),
+                                text = formatDay(session.readOn, settings.calendar),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
-                            Text(
-                                text = pluralStringResource(
-                                    R.plurals.book_session_pages,
-                                    session.pagesRead,
-                                    session.pagesRead,
-                                ),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = pluralStringResource(
+                                        R.plurals.book_session_pages,
+                                        session.pagesRead,
+                                        session.pagesRead,
+                                    ),
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                                Icon(
+                                    Icons.Filled.Edit,
+                                    contentDescription = stringResource(
+                                        R.string.session_edit_title,
+                                    ),
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    editingSession?.let { session ->
+        val othersTotal = bookSessions
+            .filter { it.id != session.id }
+            .sumOf { it.pagesRead }
+        EditSessionDialog(
+            session = session,
+            maxPages = (current.pageCount - othersTotal).coerceAtLeast(0),
+            calendar = settings.calendar,
+            onDismiss = { editingSession = null },
+            onSave = { pages, readOnEpochDay ->
+                editingSession = null
+                viewModel.updateSession(session, pages, readOnEpochDay)
+            },
+            onDelete = {
+                editingSession = null
+                viewModel.deleteSession(session)
+            },
+        )
     }
 
     if (confirmDelete) {
@@ -188,6 +236,97 @@ fun BookDetailScreen(
                     confirmDelete = false
                     viewModel.deleteBook(bookId)
                     onBack()
+                }) { Text(stringResource(R.string.action_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun EditSessionDialog(
+    session: ReadingSession,
+    maxPages: Int,
+    calendar: CalendarType,
+    onDismiss: () -> Unit,
+    onSave: (Int, Long) -> Unit,
+    onDelete: () -> Unit,
+) {
+    var text by remember(session.id) { mutableStateOf(session.pagesRead.toString()) }
+    var readOnEpochDay by remember(session.id) { mutableLongStateOf(session.readOn) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    val pages = normalizeDigits(text).toIntOrNull() ?: 0
+    val exceedsBook = pages > maxPages
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.session_edit_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { value ->
+                        text = normalizeDigits(value).filter { it.isDigit() }.take(5)
+                    },
+                    label = { Text(stringResource(R.string.home_add_pages)) },
+                    singleLine = true,
+                    isError = exceedsBook,
+                    supportingText = if (exceedsBook) {
+                        {
+                            Text(
+                                text = stringResource(R.string.error_session_exceeds_book),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                SessionDateField(
+                    epochDay = readOnEpochDay,
+                    calendar = calendar,
+                    onDateChange = { readOnEpochDay = it },
+                )
+                TextButton(onClick = { confirmDelete = true }) {
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                    Text(
+                        text = stringResource(R.string.session_delete),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(pages, readOnEpochDay) },
+                enabled = pages in 1..maxPages,
+            ) { Text(stringResource(R.string.action_save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.session_delete_title)) },
+            text = { Text(stringResource(R.string.session_delete_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    onDelete()
                 }) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
