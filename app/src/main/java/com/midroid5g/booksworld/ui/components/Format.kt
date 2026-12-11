@@ -1,15 +1,27 @@
 package com.midroid5g.booksworld.ui.components
 
+import com.midroid5g.booksworld.domain.CalendarType
 import java.text.NumberFormat
 import java.time.LocalDate
+import java.time.chrono.HijrahChronology
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-fun formatDay(epochDay: Long, locale: Locale = Locale.getDefault()): String =
-    DateTimeFormatter.ofPattern("d MMMM yyyy", locale)
+fun formatDay(
+    epochDay: Long,
+    calendar: CalendarType = CalendarType.GREGORIAN,
+    locale: Locale = Locale.getDefault(),
+): String {
+    val pattern = DateTimeFormatter.ofPattern("d MMMM yyyy", locale)
+    val formatter = when (calendar) {
+        CalendarType.GREGORIAN -> pattern
+        CalendarType.HIJRI -> pattern.withChronology(HijrahChronology.INSTANCE)
+    }
+    return formatter
         .withLocale(locale)
         .withDecimalStyle(java.time.format.DecimalStyle.of(locale))
         .format(LocalDate.ofEpochDay(epochDay))
+}
 
 fun formatNumber(value: Int, locale: Locale = Locale.getDefault()): String =
     NumberFormat.getIntegerInstance(locale).format(value)

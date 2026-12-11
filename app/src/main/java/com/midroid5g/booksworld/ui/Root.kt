@@ -12,7 +12,9 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -86,13 +88,24 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
     val currentRoute = backStackEntry?.destination?.route ?: Routes.HOME
     val isTab = tabs.any { it.route == currentRoute }
     val snackbar = remember { SnackbarHostState() }
-    val messageText by viewModel.message.collectAsState()
+    val uiMessage by viewModel.message.collectAsState()
 
-    LaunchedEffect(messageText) {
-        val text = messageText
-        if (text != null) {
-            snackbar.showSnackbar(text)
-            viewModel.clearMessage()
+    LaunchedEffect(uiMessage) {
+        val message = uiMessage
+        if (message != null) {
+            val result = snackbar.showSnackbar(
+                message = message.text,
+                actionLabel = message.actionLabel,
+                duration = if (message.actionLabel != null) {
+                    SnackbarDuration.Long
+                } else {
+                    SnackbarDuration.Short
+                },
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                message.onAction?.invoke()
+            }
+            viewModel.clearMessage(message.id)
         }
     }
 

@@ -4,14 +4,16 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.withTransaction
 import com.midroid5g.booksworld.BooksWorldApp
 import com.midroid5g.booksworld.data.Book
 import com.midroid5g.booksworld.data.BookCriterionRating
 import com.midroid5g.booksworld.data.Quote
 import com.midroid5g.booksworld.data.ReadingSession
 import com.midroid5g.booksworld.R
+import com.midroid5g.booksworld.domain.SessionError
+import com.midroid5g.booksworld.domain.SessionProgressCalculator
 import com.midroid5g.booksworld.domain.Settings
-import com.midroid5g.booksworld.domain.remainingPages
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,6 +22,16 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicLong
+
+/** One-shot snackbar event, optionally carrying an action such as Undo. */
+data class UiMessage(
+    val id: Long,
+    val text: String,
+    val actionLabel: String? = null,
+    val onAction: (() -> Unit)? = null,
+)
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -42,14 +54,24 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         dao.criterionRatings().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** One-shot message for snackbars. */
-    val message = MutableStateFlow<String?>(null)
+    val message = MutableStateFlow<UiMessage?>(null)
+    private val messageIds = AtomicLong(0)
 
-    fun notify(text: String) {
-        message.value = text
+    fun notify(
+        text: String,
+        actionLabel: String? = null,
+        onAction: (() -> Unit)? = null,
+    ) {
+        message.value = UiMessage(
+            id = messageIds.incrementAndGet(),
+            text = text,
+            actionLabel = actionLabel,
+            onAction = onAction,
+        )
     }
 
-    fun clearMessage() {
-        message.value = null
+    fun clearMessage(id: Long? = null) {
+        if (id == null || message.value?.id == id) message.value = null
     }
 
     fun saveSettings(settings: Settings) {
@@ -66,8 +88,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun exportBackup(uri: Uri) {
         viewModelScope.launch {
             val ok = app.backup.export(uri)
-            message.value = app.getString(
-                if (ok) R.string.backup_done else R.string.backup_failed,
+            notify(
+                app.getString(
+                    if (ok) R.string.backup_done else R.string.backup_failed,
+                ),
             )
         }
     }
@@ -83,8 +107,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     app.reminders.cancel()
                 }
             }
-            message.value = app.getString(
-                if (ok) R.string.restore_done else R.string.restore_failed,
+            notify(
+                app.getString(
+                    if (ok) R.string.restore_done else R.string.restore_failed,
+                ),
             )
         }
     }
@@ -124,34 +150,168 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun logPages(bookId: Long, pages: Int) {
+    fun logPages(
+        bookId: Long,
+        pages: Int,
+        readOnEpochDay: Long = LocalDate.now().toEpochDay(),
+    ) {
         if (pages <= 0) return
+        if (readOnEpochDay > LocalDate.now().toEpochDay()) {
+            notify(app.getString(R.string.error_session_future_date))
+            return
+        }
         viewModelScope.launch {
-            val book = dao.bookOnce(bookId) ?: return@launch
-            val allowed = minOf(pages, book.remainingPages())
-            if (allowed <= 0) return@launch
-            dao.insertSession(
-                ReadingSession(
-                    bookId = bookId,
-                    pagesRead = allowed,
-                    readOn = LocalDate.now().toEpochDay(),
-                ),
+            var loggedSessionId: Long? = null
+            var loggedPages = 0
+            var finished = false
+            app.database.withTransaction {
+                val book = dao.bookOnce(bookId) ?: return@withTransaction
+                val total = dao.sessionsForBookOnce(bookId).sumOf { it.pagesRead }
+                // Quick logging clamps to the pages left; the message below
+                // always shows the amount that was actually recorded.
+                val allowed = minOf(pages, book.pageCount - total)
+                if (allowed <= 0) return@withTransaction
+                loggedSessionId = dao.insertSession(
+                    ReadingSession(
+                        bookId = bookId,
+                        pagesRead = allowed,
+                        readOn = readOnEpochDay,
+                    ),
+                )
+                loggedPages = allowed
+                finished = total + allowed >= book.pageCount
+                recalculateBook(book)
+            }
+            val sessionId = loggedSessionId ?: return@launch
+            notify(
+                text = if (finished) {
+                    app.getString(R.string.home_book_finished)
+                } else {
+                    app.resources.getQuantityString(
+                        R.plurals.home_logged,
+                        loggedPages,
+                        loggedPages,
+                    )
+                },
+                actionLabel = app.getString(R.string.action_undo),
+                onAction = { undoLog(sessionId, bookId) },
             )
-            val newPage = book.currentPage + allowed
-            val finished = newPage >= book.pageCount
-            dao.updateBook(
-                book.copy(
-                    currentPage = newPage,
-                    finishedAt = if (finished) book.finishedAt ?: System.currentTimeMillis() else book.finishedAt,
-                ),
-            )
-            message.value = if (finished) {
-                app.getString(R.string.home_book_finished)
-            } else {
-                app.resources.getQuantityString(R.plurals.home_logged, allowed, allowed)
+        }
+    }
+
+    /** Removes a just-logged session, restoring progress and streak. */
+    fun undoLog(sessionId: Long, bookId: Long) {
+        viewModelScope.launch {
+            var deleted = false
+            app.database.withTransaction {
+                val book = dao.bookOnce(bookId) ?: return@withTransaction
+                if (dao.deleteSession(sessionId) > 0) {
+                    deleted = true
+                    recalculateBook(book)
+                }
+            }
+            if (deleted) notify(app.getString(R.string.session_undone))
+        }
+    }
+
+    fun updateSession(session: ReadingSession, pages: Int, readOnEpochDay: Long) {
+        viewModelScope.launch {
+            var error: SessionError? = null
+            var updated = false
+            app.database.withTransaction {
+                val book = dao.bookOnce(session.bookId) ?: return@withTransaction
+                val othersTotal = dao.sessionsForBookOnce(session.bookId)
+                    .filter { it.id != session.id }
+                    .sumOf { it.pagesRead }
+                error = SessionProgressCalculator.validate(
+                    pages = pages,
+                    readOnEpochDay = readOnEpochDay,
+                    todayEpochDay = LocalDate.now().toEpochDay(),
+                    otherSessionsTotal = othersTotal,
+                    pageCount = book.pageCount,
+                )
+                if (error != null) return@withTransaction
+                dao.updateSession(
+                    session.copy(pagesRead = pages, readOn = readOnEpochDay),
+                )
+                recalculateBook(book)
+                updated = true
+            }
+            when {
+                error != null -> notify(sessionErrorText(error!!))
+                updated -> notify(app.getString(R.string.session_updated))
             }
         }
     }
+
+    fun deleteSession(session: ReadingSession) {
+        viewModelScope.launch {
+            var deleted = false
+            app.database.withTransaction {
+                val book = dao.bookOnce(session.bookId) ?: return@withTransaction
+                if (dao.deleteSession(session.id) > 0) {
+                    deleted = true
+                    recalculateBook(book)
+                }
+            }
+            if (deleted) {
+                notify(
+                    text = app.getString(R.string.session_deleted),
+                    actionLabel = app.getString(R.string.action_undo),
+                    onAction = { restoreSession(session) },
+                )
+            }
+        }
+    }
+
+    private fun restoreSession(session: ReadingSession) {
+        viewModelScope.launch {
+            var restored = false
+            app.database.withTransaction {
+                val book = dao.bookOnce(session.bookId) ?: return@withTransaction
+                // The freed id may have been reused by a newer session.
+                val toInsert = if (dao.sessionOnce(session.id) == null) {
+                    session
+                } else {
+                    session.copy(id = 0)
+                }
+                dao.insertSession(toInsert)
+                recalculateBook(book)
+                restored = true
+            }
+            if (restored) notify(app.getString(R.string.session_restored))
+        }
+    }
+
+    /**
+     * Rewrites the book's progress from its sessions. Callers run this inside
+     * a transaction together with the session change itself.
+     */
+    private suspend fun recalculateBook(book: Book) {
+        val progress = SessionProgressCalculator.recalculate(
+            pageCount = book.pageCount,
+            sessions = dao.sessionsForBookOnce(book.id),
+        )
+        dao.updateBook(
+            book.copy(
+                currentPage = progress.currentPage,
+                finishedAt = progress.finishedOnEpochDay?.let { epochDay ->
+                    LocalDate.ofEpochDay(epochDay)
+                        .atStartOfDay(ZoneId.systemDefault())
+                        .toInstant()
+                        .toEpochMilli()
+                },
+            ),
+        )
+    }
+
+    private fun sessionErrorText(error: SessionError): String = app.getString(
+        when (error) {
+            SessionError.NON_POSITIVE_PAGES -> R.string.error_session_pages
+            SessionError.FUTURE_DATE -> R.string.error_session_future_date
+            SessionError.EXCEEDS_PAGE_COUNT -> R.string.error_session_exceeds_book
+        },
+    )
 
     fun setOverallRating(bookId: Long, rating: Int?) {
         viewModelScope.launch {

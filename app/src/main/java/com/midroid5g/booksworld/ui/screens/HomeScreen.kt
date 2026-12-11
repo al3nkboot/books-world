@@ -52,6 +52,8 @@ import com.midroid5g.booksworld.domain.status
 import com.midroid5g.booksworld.ui.AppViewModel
 import com.midroid5g.booksworld.ui.components.EmptyState
 import com.midroid5g.booksworld.ui.components.ProgressRing
+import com.midroid5g.booksworld.ui.components.SessionDateField
+import com.midroid5g.booksworld.ui.components.normalizeDigits
 import java.time.LocalDate
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -276,11 +278,17 @@ fun HomeScreen(viewModel: AppViewModel, onOpenLibrary: () -> Unit) {
     }
 
     if (showCustom) {
+        val book = selectedBook
+        val loggedTotal = sessions
+            .filter { it.bookId == book?.id }
+            .sumOf { it.pagesRead }
         CustomPagesDialog(
+            remainingPages = ((book?.pageCount ?: 0) - loggedTotal).coerceAtLeast(0),
+            calendar = settings.calendar,
             onDismiss = { showCustom = false },
-            onConfirm = { pages ->
+            onConfirm = { pages, readOnEpochDay ->
                 showCustom = false
-                selectedBook?.let { viewModel.logPages(it.id, pages) }
+                book?.let { viewModel.logPages(it.id, pages, readOnEpochDay) }
             },
         )
     }
@@ -349,24 +357,54 @@ private fun MonthStars(
 }
 
 @Composable
-private fun CustomPagesDialog(onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
+private fun CustomPagesDialog(
+    remainingPages: Int,
+    calendar: CalendarType,
+    onDismiss: () -> Unit,
+    onConfirm: (Int, Long) -> Unit,
+) {
     var text by remember { mutableStateOf("") }
+    var readOnEpochDay by remember {
+        mutableLongStateOf(LocalDate.now().toEpochDay())
+    }
+    val pages = normalizeDigits(text).toIntOrNull() ?: 0
+    val exceedsBook = pages > remainingPages
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.home_custom_pages)) },
         text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { value -> text = value.filter { it.isDigit() }.take(4) },
-                label = { Text(stringResource(R.string.home_add_pages)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { value ->
+                        text = normalizeDigits(value).filter { it.isDigit() }.take(4)
+                    },
+                    label = { Text(stringResource(R.string.home_add_pages)) },
+                    singleLine = true,
+                    isError = exceedsBook,
+                    supportingText = if (exceedsBook) {
+                        {
+                            Text(
+                                text = stringResource(R.string.error_session_exceeds_book),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                SessionDateField(
+                    epochDay = readOnEpochDay,
+                    calendar = calendar,
+                    onDateChange = { readOnEpochDay = it },
+                )
+            }
         },
         confirmButton = {
             TextButton(
-                onClick = { text.toIntOrNull()?.takeIf { it > 0 }?.let(onConfirm) },
-                enabled = (text.toIntOrNull() ?: 0) > 0,
+                onClick = { onConfirm(pages, readOnEpochDay) },
+                enabled = pages in 1..remainingPages,
             ) { Text(stringResource(R.string.action_add)) }
         },
         dismissButton = {

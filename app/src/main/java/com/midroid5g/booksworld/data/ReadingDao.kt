@@ -43,8 +43,20 @@ interface ReadingDao {
     @Query("SELECT * FROM sessions")
     suspend fun allSessionsOnce(): List<ReadingSession>
 
+    @Query("SELECT * FROM sessions WHERE bookId = :bookId ORDER BY readOn ASC, createdAt ASC")
+    suspend fun sessionsForBookOnce(bookId: Long): List<ReadingSession>
+
+    @Query("SELECT * FROM sessions WHERE id = :id")
+    suspend fun sessionOnce(id: Long): ReadingSession?
+
     @Insert
-    suspend fun insertSession(session: ReadingSession)
+    suspend fun insertSession(session: ReadingSession): Long
+
+    @Update
+    suspend fun updateSession(session: ReadingSession)
+
+    @Query("DELETE FROM sessions WHERE id = :id")
+    suspend fun deleteSession(id: Long): Int
 
     @Query("DELETE FROM sessions WHERE bookId = :bookId")
     suspend fun deleteSessionsFor(bookId: Long)

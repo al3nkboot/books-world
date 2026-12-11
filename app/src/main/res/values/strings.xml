@@ -19,6 +19,7 @@
     <string name="action_confirm">Confirm</string>
     <string name="action_save_to_gallery">Save to gallery</string>
     <string name="action_all">All</string>
+    <string name="action_undo">Undo</string>
 
     <!-- Home -->
     <string name="home_today">Today</string>
@@ -84,6 +85,18 @@
     </plurals>
     <string name="book_details">Book details</string>
     <string name="book_no_author">Unknown author</string>
+    <string name="session_date_value">Date: %1$s</string>
+    <string name="session_edit_title">Edit session</string>
+    <string name="session_delete">Delete session</string>
+    <string name="session_delete_title">Delete session?</string>
+    <string name="session_delete_message">This removes the session and recalculates your progress.</string>
+    <string name="session_updated">Session updated</string>
+    <string name="session_deleted">Session deleted</string>
+    <string name="session_undone">Undone</string>
+    <string name="session_restored">Session restored</string>
+    <string name="error_session_pages">Enter a page count greater than zero</string>
+    <string name="error_session_future_date">The date cannot be in the future</string>
+    <string name="error_session_exceeds_book">That is more pages than the book has left</string>
 
     <!-- Experience -->
     <string name="experience_title">Your reading experience</string>

@@ -204,7 +204,7 @@ fun AchievementsScreen(viewModel: AppViewModel) {
         if (sessions.isNotEmpty()) {
             item { SectionTitle(stringResource(R.string.history_sessions)) }
             items(sessions, key = { "s-${it.id}" }) { session ->
-                SessionRow(session, titles[session.bookId].orEmpty())
+                SessionRow(session, titles[session.bookId].orEmpty(), type)
             }
         }
     }
@@ -380,7 +380,7 @@ private fun HistoryBookRow(book: Book) {
 }
 
 @Composable
-private fun SessionRow(session: ReadingSession, bookTitle: String) {
+private fun SessionRow(session: ReadingSession, bookTitle: String, calendar: CalendarType) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -394,7 +394,7 @@ private fun SessionRow(session: ReadingSession, bookTitle: String) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = formatDay(session.readOn),
+                text = formatDay(session.readOn, calendar),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

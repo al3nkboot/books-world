@@ -19,6 +19,7 @@
     <string name="action_confirm">تأكيد</string>
     <string name="action_save_to_gallery">حفظ في المعرض</string>
     <string name="action_all">الكل</string>
+    <string name="action_undo">تراجع</string>
 
     <!-- الرئيسية -->
     <string name="home_today">اليوم</string>
@@ -108,6 +109,18 @@
     </plurals>
     <string name="book_details">تفاصيل الكتاب</string>
     <string name="book_no_author">مؤلف غير معروف</string>
+    <string name="session_date_value">التاريخ: %1$s</string>
+    <string name="session_edit_title">تعديل الجلسة</string>
+    <string name="session_delete">حذف الجلسة</string>
+    <string name="session_delete_title">حذف الجلسة؟</string>
+    <string name="session_delete_message">ستُحذف هذه الجلسة ويُعاد حساب تقدّمك.</string>
+    <string name="session_updated">حُدّثت الجلسة</string>
+    <string name="session_deleted">حُذفت الجلسة</string>
+    <string name="session_undone">تم التراجع</string>
+    <string name="session_restored">استُعيدت الجلسة</string>
+    <string name="error_session_pages">أدخل عدد صفحات أكبر من صفر</string>
+    <string name="error_session_future_date">لا يمكن أن يكون التاريخ في المستقبل</string>
+    <string name="error_session_exceeds_book">هذا أكثر من الصفحات المتبقية في الكتاب</string>
 
     <!-- تجربتك -->
     <string name="experience_title">تجربتك مع القراءة</string>
