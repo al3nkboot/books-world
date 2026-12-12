@@ -31,11 +31,8 @@ import com.midroid5g.booksworld.R
 import androidx.core.net.toUri
 
 
-// TODO(play-launch): replace with the hosted privacy-policy page URL
-// (e.g. GitHub Pages) before submitting to Google Play, and use the same
-// URL in Play Console. Until then this points at the policy in the repo.
 private const val PRIVACY_POLICY_URL =
-    "https://github.com/al3nkboot/books-world/blob/main/docs/privacy-policy.html"
+    "https://al3nkboot.github.io/books-world/privacy-policy.html"
 
 @Composable
 fun AboutScreen() {

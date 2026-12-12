@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0
+## 1.1.1
 
 - Session correction: undo after logging, edit/delete sessions, backdated logging; progress recalculated from sessions.
 - Smart daily reminder: silent when the goal is met, shows pages left and the current book, one-hour snooze, reschedules on timezone/clock change.

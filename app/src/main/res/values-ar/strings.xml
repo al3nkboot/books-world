@@ -107,7 +107,7 @@
     <plurals name="book_finish_in_days" tools:ignore="StringFormatCount">
         <item quantity="zero">يتبقّى نحو %1$d يوم</item>
         <item quantity="one">يتبقّى نحو يوم واحد</item>
-        <item quantity="two">يتبقّى نحو يومان</item>
+        <item quantity="two">يتبقّى نحو يومين</item>
         <item quantity="few">يتبقّى نحو %1$d أيام</item>
         <item quantity="many">يتبقّى نحو %1$d يوماً</item>
         <item quantity="other">يتبقّى نحو %1$d يوم</item>

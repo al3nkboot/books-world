@@ -6,11 +6,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.midroid5g.booksworld.ui.AppViewModel
 import com.midroid5g.booksworld.ui.BooksWorldRoot
 import com.midroid5g.booksworld.ui.theme.BooksWorldTheme
+import kotlinx.coroutines.flow.drop
 
 class MainActivity : ComponentActivity() {
 
@@ -25,6 +27,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val settings by viewModel.settings.collectAsState()
+            LaunchedEffect(Unit) {
+                viewModel.languageRefresh.drop(1).collect { recreate() }
+            }
             BooksWorldTheme(settings.theme) {
                 BooksWorldRoot(viewModel)
             }

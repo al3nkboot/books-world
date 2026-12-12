@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.midroid5g.booksworld.BooksWorldApp
+import com.midroid5g.booksworld.LanguageContext
 import com.midroid5g.booksworld.MainActivity
 import com.midroid5g.booksworld.R
 import com.midroid5g.booksworld.domain.ReminderDecider
@@ -75,13 +76,14 @@ class ReminderReceiver : BroadcastReceiver() {
         ) {
             return
         }
-        val remaining = context.resources.getQuantityString(
+        val strings = LanguageContext.wrap(context)
+        val remaining = strings.resources.getQuantityString(
             R.plurals.reminder_remaining,
             decision.remainingPages,
             decision.remainingPages,
         )
         val text = decision.currentBookTitle?.let { title ->
-            context.getString(R.string.reminder_text_with_book, remaining, title)
+            strings.getString(R.string.reminder_text_with_book, remaining, title)
         } ?: remaining
 
         val open = PendingIntent.getActivity(
@@ -100,11 +102,11 @@ class ReminderReceiver : BroadcastReceiver() {
         val notification: Notification =
             NotificationCompat.Builder(context, ReminderScheduler.CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(context.getString(R.string.reminder_title))
+                .setContentTitle(strings.getString(R.string.reminder_title))
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(open)
-                .addAction(0, context.getString(R.string.reminder_snooze), snooze)
+                .addAction(0, strings.getString(R.string.reminder_snooze), snooze)
                 .setAutoCancel(true)
                 .build()
 
