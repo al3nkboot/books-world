@@ -1,6 +1,8 @@
 package com.midroid5g.booksworld.data
 
+import com.midroid5g.booksworld.domain.AppLanguage
 import com.midroid5g.booksworld.domain.CalendarType
+import com.midroid5g.booksworld.domain.LibrarySort
 import com.midroid5g.booksworld.domain.Settings
 import com.midroid5g.booksworld.domain.ThemeMode
 import kotlinx.serialization.Serializable
@@ -26,6 +28,10 @@ data class BackupSettings(
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 20,
     val reminderMinute: Int = 0,
+    // Added in 1.1.0 as optional fields with defaults, so backups written
+    // by 1.0.2 (which lack them) still restore and backupVersion stays 1.
+    val librarySort: String = LibrarySort.RECENTLY_ADDED.name,
+    val language: String = AppLanguage.SYSTEM.name,
 )
 
 @Serializable
@@ -191,6 +197,8 @@ object BackupMapper {
         reminderEnabled = settings.reminderEnabled,
         reminderHour = settings.reminderHour,
         reminderMinute = settings.reminderMinute,
+        librarySort = settings.librarySort.name,
+        language = settings.language.name,
     )
 
     fun toSettings(settings: BackupSettings): Settings = Settings(
@@ -202,6 +210,10 @@ object BackupMapper {
         reminderEnabled = settings.reminderEnabled,
         reminderHour = settings.reminderHour,
         reminderMinute = settings.reminderMinute,
+        librarySort = runCatching { LibrarySort.valueOf(settings.librarySort) }
+            .getOrDefault(LibrarySort.RECENTLY_ADDED),
+        language = runCatching { AppLanguage.valueOf(settings.language) }
+            .getOrDefault(AppLanguage.SYSTEM),
     )
 
     fun coverBytes(book: BackupBook): ByteArray? =

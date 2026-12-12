@@ -45,6 +45,7 @@ import androidx.core.content.ContextCompat
 import com.midroid5g.booksworld.R
 import com.midroid5g.booksworld.ui.components.localizeDigits
 import com.midroid5g.booksworld.ui.components.normalizeDigits
+import com.midroid5g.booksworld.domain.AppLanguage
 import com.midroid5g.booksworld.domain.CalendarType
 import com.midroid5g.booksworld.domain.ThemeMode
 import com.midroid5g.booksworld.ui.AppViewModel
@@ -106,6 +107,23 @@ fun SettingsScreen(viewModel: AppViewModel, onAbout: () -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        SettingsCard(title = stringResource(R.string.settings_language)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppLanguage.entries.forEach { language ->
+                    FilterChip(
+                        selected = settings.language == language,
+                        onClick = {
+                            if (settings.language != language) {
+                                viewModel.setLanguage(language)
+                                (context as? android.app.Activity)?.recreate()
+                            }
+                        },
+                        label = { Text(stringResource(language.labelRes())) },
+                    )
+                }
+            }
+        }
+
         SettingsCard(title = stringResource(R.string.settings_theme)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { mode ->
@@ -325,6 +343,12 @@ private fun NumberDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
+}
+
+private fun AppLanguage.labelRes(): Int = when (this) {
+    AppLanguage.SYSTEM -> R.string.language_system
+    AppLanguage.ARABIC -> R.string.language_arabic
+    AppLanguage.ENGLISH -> R.string.language_english
 }
 
 private fun ThemeMode.labelRes(): Int = when (this) {

@@ -8,7 +8,10 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.midroid5g.booksworld.LanguageContext
+import com.midroid5g.booksworld.domain.AppLanguage
 import com.midroid5g.booksworld.domain.CalendarType
+import com.midroid5g.booksworld.domain.LibrarySort
 import com.midroid5g.booksworld.domain.Settings
 import com.midroid5g.booksworld.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +29,8 @@ class SettingsRepository(private val context: Context) {
         val reminderEnabled = booleanPreferencesKey("reminder_enabled")
         val reminderHour = intPreferencesKey("reminder_hour")
         val reminderMinute = intPreferencesKey("reminder_minute")
+        val librarySort = stringPreferencesKey("library_sort")
+        val language = stringPreferencesKey("language")
     }
 
     val flow: Flow<Settings> = context.settingsDataStore.data.map { prefs ->
@@ -40,6 +45,12 @@ class SettingsRepository(private val context: Context) {
             reminderEnabled = prefs[Keys.reminderEnabled] ?: defaults.reminderEnabled,
             reminderHour = prefs[Keys.reminderHour] ?: defaults.reminderHour,
             reminderMinute = prefs[Keys.reminderMinute] ?: defaults.reminderMinute,
+            librarySort = prefs[Keys.librarySort]
+                ?.let { runCatching { LibrarySort.valueOf(it) }.getOrNull() }
+                ?: defaults.librarySort,
+            language = prefs[Keys.language]
+                ?.let { runCatching { AppLanguage.valueOf(it) }.getOrNull() }
+                ?: defaults.language,
         )
     }
 
@@ -52,6 +63,12 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.reminderEnabled] = settings.reminderEnabled
             prefs[Keys.reminderHour] = settings.reminderHour
             prefs[Keys.reminderMinute] = settings.reminderMinute
+            prefs[Keys.librarySort] = settings.librarySort.name
+            prefs[Keys.language] = settings.language.name
         }
+        // attachBaseContext runs before DataStore can be read, so the
+        // language is mirrored to SharedPreferences for a synchronous read.
+        // Every write path (settings screen, backup restore) lands here.
+        LanguageContext.persist(context, settings.language)
     }
 }

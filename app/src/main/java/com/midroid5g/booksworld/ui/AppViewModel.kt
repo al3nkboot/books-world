@@ -6,11 +6,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import com.midroid5g.booksworld.BooksWorldApp
+import com.midroid5g.booksworld.LanguageContext
 import com.midroid5g.booksworld.data.Book
 import com.midroid5g.booksworld.data.BookCriterionRating
 import com.midroid5g.booksworld.data.Quote
 import com.midroid5g.booksworld.data.ReadingSession
 import com.midroid5g.booksworld.R
+import com.midroid5g.booksworld.domain.AppLanguage
 import com.midroid5g.booksworld.domain.SessionError
 import com.midroid5g.booksworld.domain.SessionProgressCalculator
 import com.midroid5g.booksworld.domain.Settings
@@ -83,6 +85,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 app.reminders.cancel()
             }
         }
+    }
+
+    /**
+     * Persists the language choice. The mirror is written synchronously so
+     * the activity can recreate immediately and read the new language in
+     * attachBaseContext; the caller is responsible for recreating.
+     */
+    fun setLanguage(language: AppLanguage) {
+        LanguageContext.persist(app, language)
+        saveSettings(settings.value.copy(language = language))
     }
 
     fun exportBackup(uri: Uri) {
