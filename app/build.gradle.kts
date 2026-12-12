@@ -23,8 +23,8 @@ android {
         applicationId = "com.midroid5g.booksworld"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.1.0"
+        versionCode = 5
+        versionName = "1.1.1"
     }
 
     flavorDimensions += "store"
@@ -52,7 +52,12 @@ android {
 
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             if (hasKeystore) signingConfig = signingConfigs.getByName("release")
         }
     }
@@ -69,6 +74,14 @@ android {
 
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}")
+    }
+
+    bundle {
+        // The in-app language picker needs every language in the base
+        // bundle, not split per device language.
+        language {
+            enableSplit = false
+        }
     }
 }
 

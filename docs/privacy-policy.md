@@ -41,7 +41,7 @@
 
 ### التواصل
 
-للأسئلة والملاحظات، استخدم صفحة المشكلات في المستودع على منصة جيت هاب.
+للأسئلة والملاحظات، استخدم صفحة المشكلات في المستودع على منصة جيت هاب، أو راسلنا على البريد الإلكتروني hazard7791@gmail.com.
 
 </div>
 
@@ -59,4 +59,4 @@ Last updated: 7 December 2026.
 
 **Deleting data.** Uninstall the app, clear its data from system settings, or delete books inside the app.
 
-**Contact.** Use the GitHub Issues page of the `al3nkboot/books-world` repository.
+**Contact.** Use the GitHub Issues page of the `al3nkboot/books-world` repository, or email hazard7791@gmail.com.

@@ -33,6 +33,21 @@ class ReminderScheduler(private val context: Context) {
         alarmManager.cancel(pendingIntent())
     }
 
+    /**
+     * One-shot reminder an hour from now. It deliberately uses a different
+     * request code from the daily repeating alarm: reusing that
+     * PendingIntent identity would replace the daily schedule. When it
+     * fires it runs the same smart check, against that day's progress.
+     */
+    fun snooze() {
+        ensureChannel()
+        alarmManager.set(
+            AlarmManager.RTC_WAKEUP,
+            System.currentTimeMillis() + SNOOZE_MILLIS,
+            snoozePendingIntent(),
+        )
+    }
+
     fun ensureChannel() {
         val manager = context.getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(
@@ -41,6 +56,16 @@ class ReminderScheduler(private val context: Context) {
             NotificationManager.IMPORTANCE_DEFAULT,
         )
         manager.createNotificationChannel(channel)
+    }
+
+    private fun snoozePendingIntent(): PendingIntent {
+        val intent = Intent(context, ReminderReceiver::class.java).setAction(ACTION_REMIND)
+        return PendingIntent.getBroadcast(
+            context,
+            SNOOZE_REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     private fun pendingIntent(): PendingIntent {
@@ -56,7 +81,10 @@ class ReminderScheduler(private val context: Context) {
     companion object {
         const val CHANNEL_ID = "daily_reminder"
         const val ACTION_REMIND = "com.midroid5g.booksworld.REMIND"
+        const val ACTION_SNOOZE = "com.midroid5g.booksworld.SNOOZE_REMINDER"
         private const val REQUEST_CODE = 1001
+        private const val SNOOZE_REQUEST_CODE = 1002
+        private const val SNOOZE_MILLIS = 60L * 60L * 1000L
 
         fun nextTriggerMillis(
             now: LocalDateTime,

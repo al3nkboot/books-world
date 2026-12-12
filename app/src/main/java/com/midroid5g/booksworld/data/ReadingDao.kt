@@ -61,6 +61,17 @@ interface ReadingDao {
     @Query("DELETE FROM sessions WHERE bookId = :bookId")
     suspend fun deleteSessionsFor(bookId: Long)
 
+    @Query("SELECT COALESCE(SUM(pagesRead), 0) FROM sessions WHERE readOn = :epochDay")
+    suspend fun pagesReadOn(epochDay: Long): Int
+
+    @Query(
+        "SELECT books.title FROM sessions " +
+            "JOIN books ON books.id = sessions.bookId " +
+            "WHERE books.currentPage < books.pageCount " +
+            "ORDER BY sessions.readOn DESC, sessions.createdAt DESC LIMIT 1",
+    )
+    suspend fun mostRecentUnfinishedBookTitle(): String?
+
     @Query("SELECT * FROM quotes ORDER BY createdAt DESC")
     fun quotes(): Flow<List<Quote>>
 

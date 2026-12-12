@@ -71,6 +71,13 @@
     <string name="library_empty_title">مكتبتك فارغة</string>
     <string name="library_empty_body">أضف الكتاب الذي تقرأه الآن.</string>
     <string name="library_no_results">لا كتب تطابق بحثك</string>
+    <string name="library_sort">الفرز</string>
+    <string name="sort_recently_added">الأحدث إضافة</string>
+    <string name="sort_recently_read">الأحدث قراءة</string>
+    <string name="sort_title">العنوان</string>
+    <string name="sort_author">المؤلف</string>
+    <string name="sort_progress">التقدّم</string>
+    <string name="sort_rating">التقييم</string>
     <string name="book_add_title">كتاب جديد</string>
     <string name="book_edit_title">تعديل الكتاب</string>
     <string name="field_title">العنوان</string>
@@ -96,6 +103,15 @@
     <string name="book_progress_percent">%1$d٪</string>
     <string name="book_sessions_title">الجلسات</string>
     <string name="book_sessions_empty">لا جلسات بعد.</string>
+    <string name="book_finish_estimate">بوتيرتك الأخيرة تنهيه نحو %1$s</string>
+    <plurals name="book_finish_in_days" tools:ignore="StringFormatCount">
+        <item quantity="zero">يتبقّى نحو %1$d يوم</item>
+        <item quantity="one">يتبقّى نحو يوم واحد</item>
+        <item quantity="two">يتبقّى نحو يومين</item>
+        <item quantity="few">يتبقّى نحو %1$d أيام</item>
+        <item quantity="many">يتبقّى نحو %1$d يوماً</item>
+        <item quantity="other">يتبقّى نحو %1$d يوم</item>
+    </plurals>
     <string name="book_delete_title">حذف الكتاب؟</string>
     <string name="book_delete_message">سيُحذف الكتاب مع جلساته واقتباساته وتقييماته وغلافه.</string>
     <string name="book_not_found">الكتاب غير موجود</string>
@@ -162,6 +178,10 @@
     <string name="history_empty">لا شيء مسجّل بعد.</string>
 
     <!-- الإعدادات -->
+    <string name="settings_language">اللغة</string>
+    <string name="language_system">النظام</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
     <string name="settings_theme">الثيم</string>
     <string name="theme_system">النظام</string>
     <string name="theme_light">فاتح</string>
@@ -186,6 +206,7 @@
     <string name="about_developer">من @midroid5G</string>
     <string name="about_source">الشيفرة المصدرية</string>
     <string name="about_support">ادعم المشروع</string>
+    <string name="about_privacy">سياسة الخصوصية</string>
     <string name="about_license">الرخصة: GPL-3.0</string>
     <string name="about_description">دفتر قراءة محلي: هدف صفحات يومي، وسلسلة أيام، وأيام راحة، ومكتبتك الخاصة. كل شيء يبقى على جهازك.</string>
 
@@ -196,7 +217,16 @@
     <!-- التذكير -->
     <string name="reminder_channel_name">تذكير القراءة اليومي</string>
     <string name="reminder_title">حان وقت القراءة</string>
-    <string name="reminder_text">صفحات قليلة اليوم تُبقي سلسلتك حيّة.</string>
+    <plurals name="reminder_remaining" tools:ignore="StringFormatCount">
+        <item quantity="zero">بقي %1$d صفحة لهدف اليوم</item>
+        <item quantity="one">بقيت صفحة واحدة لهدف اليوم</item>
+        <item quantity="two">بقيت صفحتان لهدف اليوم</item>
+        <item quantity="few">بقيت %1$d صفحات لهدف اليوم</item>
+        <item quantity="many">بقيت %1$d صفحة لهدف اليوم</item>
+        <item quantity="other">بقيت %1$d صفحة لهدف اليوم</item>
+    </plurals>
+    <string name="reminder_text_with_book">%1$s · %2$s</string>
+    <string name="reminder_snooze">ذكّرني بعد ساعة</string>
 
     <!-- الجموع -->
     <plurals name="days_count">

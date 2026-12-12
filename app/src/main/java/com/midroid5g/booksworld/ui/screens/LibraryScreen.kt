@@ -4,18 +4,26 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -39,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import com.midroid5g.booksworld.R
 import com.midroid5g.booksworld.data.Book
 import com.midroid5g.booksworld.domain.BookStatus
+import com.midroid5g.booksworld.domain.LibrarySort
+import com.midroid5g.booksworld.domain.LibrarySorter
 import com.midroid5g.booksworld.domain.progressPercent
 import com.midroid5g.booksworld.domain.status
 import com.midroid5g.booksworld.ui.AppViewModel
@@ -52,10 +62,13 @@ fun LibraryScreen(
     onOpenBook: (Long) -> Unit,
 ) {
     val books by viewModel.books.collectAsState()
+    val sessions by viewModel.sessions.collectAsState()
+    val settings by viewModel.settings.collectAsState()
     var query by remember { mutableStateOf("") }
     var statusFilter by remember { mutableStateOf<BookStatus?>(null) }
+    var sortMenuOpen by remember { mutableStateOf(false) }
 
-    val filtered = books.filter { book ->
+    val filtered = LibrarySorter.sort(books, sessions, settings.librarySort).filter { book ->
         val text = query.trim()
         (text.isEmpty() || book.title.contains(text, ignoreCase = true) ||
             book.author?.contains(text, ignoreCase = true) == true) &&
@@ -64,15 +77,56 @@ fun LibraryScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                label = { Text(stringResource(R.string.library_search_hint)) },
-                singleLine = true,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-            )
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(stringResource(R.string.library_search_hint)) },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                Box {
+                    OutlinedButton(
+                        onClick = { sortMenuOpen = true },
+                        modifier = Modifier.widthIn(max = 140.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.List,
+                            contentDescription = stringResource(R.string.library_sort),
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(settings.librarySort.labelRes()),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = sortMenuOpen,
+                        onDismissRequest = { sortMenuOpen = false },
+                    ) {
+                        LibrarySort.entries.forEach { sort ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(sort.labelRes())) },
+                                onClick = {
+                                    sortMenuOpen = false
+                                    viewModel.saveSettings(
+                                        settings.copy(librarySort = sort),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -199,6 +253,15 @@ private fun BookRow(book: Book, onClick: () -> Unit) {
             }
         }
     }
+}
+
+fun LibrarySort.labelRes(): Int = when (this) {
+    LibrarySort.RECENTLY_ADDED -> R.string.sort_recently_added
+    LibrarySort.RECENTLY_READ -> R.string.sort_recently_read
+    LibrarySort.TITLE -> R.string.sort_title
+    LibrarySort.AUTHOR -> R.string.sort_author
+    LibrarySort.PROGRESS -> R.string.sort_progress
+    LibrarySort.RATING -> R.string.sort_rating
 }
 
 fun BookStatus.labelRes(): Int = when (this) {

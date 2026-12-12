@@ -31,6 +31,9 @@ import com.midroid5g.booksworld.R
 import androidx.core.net.toUri
 
 
+private const val PRIVACY_POLICY_URL =
+    "https://al3nkboot.github.io/books-world/privacy-policy.html"
+
 @Composable
 fun AboutScreen() {
     val context = LocalContext.current
@@ -84,6 +87,23 @@ fun AboutScreen() {
             )
             Text(
                 text = stringResource(R.string.about_source),
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
+
+        OutlinedButton(
+            onClick = {
+                context.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URL.toUri()))
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_privacy),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = stringResource(R.string.about_privacy),
                 modifier = Modifier.padding(start = 8.dp),
             )
         }

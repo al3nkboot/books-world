@@ -1,0 +1,1 @@
+Session correction: undo, edit, delete and backdate logs. A smarter reminder that stays silent when your goal is met, shows pages left, and can snooze for an hour. Estimated finish date, library sorting that remembers your choice, and an in-app language picker in Settings.

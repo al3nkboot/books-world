@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import com.midroid5g.booksworld.R
 import com.midroid5g.booksworld.data.ReadingSession
 import com.midroid5g.booksworld.domain.CalendarType
+import com.midroid5g.booksworld.domain.PaceCalculator
+import com.midroid5g.booksworld.domain.remainingPages
 import com.midroid5g.booksworld.domain.progressPercent
 import com.midroid5g.booksworld.domain.status
 import com.midroid5g.booksworld.ui.AppViewModel
@@ -130,6 +132,33 @@ fun BookDetailScreen(
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp)),
             )
+
+            val estimate = PaceCalculator.estimate(
+                sessions = bookSessions,
+                remainingPages = current.remainingPages(),
+                todayEpochDay = java.time.LocalDate.now().toEpochDay(),
+            )
+            if (estimate != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(
+                            R.string.book_finish_estimate,
+                            formatDay(estimate.finishEpochDay, settings.calendar),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = pluralStringResource(
+                            R.plurals.book_finish_in_days,
+                            estimate.daysRemaining,
+                            estimate.daysRemaining,
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onEdit, modifier = Modifier.weight(1f)) {

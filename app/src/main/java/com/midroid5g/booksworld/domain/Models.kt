@@ -6,6 +6,13 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 enum class CalendarType { GREGORIAN, HIJRI }
 
+/** In-app language choice. [tag] is null when following the system. */
+enum class AppLanguage(val tag: String?) {
+    SYSTEM(null),
+    ARABIC("ar"),
+    ENGLISH("en"),
+}
+
 enum class BookStatus { NEW, READING, FINISHED }
 
 data class Settings(
@@ -16,6 +23,8 @@ data class Settings(
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 20,
     val reminderMinute: Int = 0,
+    val librarySort: LibrarySort = LibrarySort.RECENTLY_ADDED,
+    val language: AppLanguage = AppLanguage.SYSTEM,
 )
 
 fun Book.status(): BookStatus = when {

@@ -55,6 +55,13 @@
     <string name="library_empty_title">Your library is empty</string>
     <string name="library_empty_body">Add the book you are reading now.</string>
     <string name="library_no_results">No books match your search</string>
+    <string name="library_sort">Sort</string>
+    <string name="sort_recently_added">Recently added</string>
+    <string name="sort_recently_read">Recently read</string>
+    <string name="sort_title">Title</string>
+    <string name="sort_author">Author</string>
+    <string name="sort_progress">Progress</string>
+    <string name="sort_rating">Rating</string>
     <string name="book_add_title">New book</string>
     <string name="book_edit_title">Edit book</string>
     <string name="field_title">Title</string>
@@ -76,6 +83,11 @@
     <string name="book_progress_percent">%1$d%%</string>
     <string name="book_sessions_title">Sessions</string>
     <string name="book_sessions_empty">No sessions yet.</string>
+    <string name="book_finish_estimate">At your recent pace, you will finish around %1$s</string>
+    <plurals name="book_finish_in_days">
+        <item quantity="one">About %1$d day left</item>
+        <item quantity="other">About %1$d days left</item>
+    </plurals>
     <string name="book_delete_title">Delete book?</string>
     <string name="book_delete_message">This removes the book, its sessions, quotes, ratings and cover.</string>
     <string name="book_not_found">Book not found</string>
@@ -138,6 +150,10 @@
     <string name="history_empty">Nothing recorded yet.</string>
 
     <!-- Settings -->
+    <string name="settings_language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
@@ -162,6 +178,7 @@
     <string name="about_developer">Made by @midroid5G</string>
     <string name="about_source">Source code</string>
     <string name="about_support">Support the project</string>
+    <string name="about_privacy">Privacy policy</string>
     <string name="about_license">License: GPL-3.0</string>
     <string name="about_description">A local reading journal: a daily page goal, streaks, rest days and your own library. Everything stays on your device.</string>
 
@@ -172,7 +189,12 @@
     <!-- Reminder -->
     <string name="reminder_channel_name">Daily reading reminder</string>
     <string name="reminder_title">Time to read</string>
-    <string name="reminder_text">A few pages today keep your streak alive.</string>
+    <plurals name="reminder_remaining">
+        <item quantity="one">%1$d page left to reach today\'s goal</item>
+        <item quantity="other">%1$d pages left to reach today\'s goal</item>
+    </plurals>
+    <string name="reminder_text_with_book">%1$s · %2$s</string>
+    <string name="reminder_snooze">Remind me in an hour</string>
 
     <!-- Plurals -->
     <plurals name="days_count">

@@ -6,11 +6,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import com.midroid5g.booksworld.BooksWorldApp
+import com.midroid5g.booksworld.LanguageContext
 import com.midroid5g.booksworld.data.Book
 import com.midroid5g.booksworld.data.BookCriterionRating
 import com.midroid5g.booksworld.data.Quote
 import com.midroid5g.booksworld.data.ReadingSession
 import com.midroid5g.booksworld.R
+import com.midroid5g.booksworld.domain.AppLanguage
 import com.midroid5g.booksworld.domain.SessionError
 import com.midroid5g.booksworld.domain.SessionProgressCalculator
 import com.midroid5g.booksworld.domain.Settings
@@ -57,6 +59,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val message = MutableStateFlow<UiMessage?>(null)
     private val messageIds = AtomicLong(0)
 
+    /** Incremented when a backup restore changes the saved language. */
+    val languageRefresh = MutableStateFlow(0)
+
     fun notify(
         text: String,
         actionLabel: String? = null,
@@ -74,6 +79,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (id == null || message.value?.id == id) message.value = null
     }
 
+    private fun localizedText(id: Int, vararg args: Any): String =
+        LanguageContext.wrap(app).getString(id, *args)
+
+    private fun localizedQuantity(id: Int, quantity: Int, vararg args: Any): String =
+        LanguageContext.wrap(app).resources.getQuantityString(id, quantity, *args)
+
     fun saveSettings(settings: Settings) {
         viewModelScope.launch {
             app.settings.save(settings)
@@ -85,11 +96,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /**
+     * Persists the language choice. The mirror is written synchronously so
+     * the activity can recreate immediately and read the new language in
+     * attachBaseContext; the caller is responsible for recreating.
+     */
+    fun setLanguage(language: AppLanguage) {
+        LanguageContext.persist(app, language)
+        saveSettings(settings.value.copy(language = language))
+    }
+
     fun exportBackup(uri: Uri) {
         viewModelScope.launch {
             val ok = app.backup.export(uri)
             notify(
-                app.getString(
+                localizedText(
                     if (ok) R.string.backup_done else R.string.backup_failed,
                 ),
             )
@@ -98,6 +119,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun importBackup(uri: Uri) {
         viewModelScope.launch {
+            val previousLanguage = app.settings.flow.first().language
             val ok = app.backup.import(uri)
             if (ok) {
                 val restored = app.settings.flow.first()
@@ -106,9 +128,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     app.reminders.cancel()
                 }
+                if (restored.language != previousLanguage) {
+                    languageRefresh.value += 1
+                }
             }
             notify(
-                app.getString(
+                localizedText(
                     if (ok) R.string.restore_done else R.string.restore_failed,
                 ),
             )
@@ -157,7 +182,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     ) {
         if (pages <= 0) return
         if (readOnEpochDay > LocalDate.now().toEpochDay()) {
-            notify(app.getString(R.string.error_session_future_date))
+            notify(localizedText(R.string.error_session_future_date))
             return
         }
         viewModelScope.launch {
@@ -185,15 +210,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val sessionId = loggedSessionId ?: return@launch
             notify(
                 text = if (finished) {
-                    app.getString(R.string.home_book_finished)
+                    localizedText(R.string.home_book_finished)
                 } else {
-                    app.resources.getQuantityString(
+                    localizedQuantity(
                         R.plurals.home_logged,
                         loggedPages,
                         loggedPages,
                     )
                 },
-                actionLabel = app.getString(R.string.action_undo),
+                actionLabel = localizedText(R.string.action_undo),
                 onAction = { undoLog(sessionId, bookId) },
             )
         }
@@ -210,7 +235,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     recalculateBook(book)
                 }
             }
-            if (deleted) notify(app.getString(R.string.session_undone))
+            if (deleted) notify(localizedText(R.string.session_undone))
         }
     }
 
@@ -239,7 +264,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             when {
                 error != null -> notify(sessionErrorText(error!!))
-                updated -> notify(app.getString(R.string.session_updated))
+                updated -> notify(localizedText(R.string.session_updated))
             }
         }
     }
@@ -256,8 +281,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             if (deleted) {
                 notify(
-                    text = app.getString(R.string.session_deleted),
-                    actionLabel = app.getString(R.string.action_undo),
+                    text = localizedText(R.string.session_deleted),
+                    actionLabel = localizedText(R.string.action_undo),
                     onAction = { restoreSession(session) },
                 )
             }
@@ -279,7 +304,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 recalculateBook(book)
                 restored = true
             }
-            if (restored) notify(app.getString(R.string.session_restored))
+            if (restored) notify(localizedText(R.string.session_restored))
         }
     }
 
@@ -305,7 +330,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    private fun sessionErrorText(error: SessionError): String = app.getString(
+    private fun sessionErrorText(error: SessionError): String = localizedText(
         when (error) {
             SessionError.NON_POSITIVE_PAGES -> R.string.error_session_pages
             SessionError.FUTURE_DATE -> R.string.error_session_future_date

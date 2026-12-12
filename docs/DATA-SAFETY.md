@@ -1,6 +1,6 @@
 # Data safety answers — Books World
 
-Play Console → App content → Data safety. This file records the answers to enter for version 1.0.2. **The form has not been submitted.**
+Play Console → App content → Data safety. This file records the answers to enter for version 1.1.1 (versionCode 5). **The form has not been submitted.**
 
 <div dir="rtl">
 
@@ -47,11 +47,10 @@ No `INTERNET`, no `READ_MEDIA_IMAGES`, no `READ_EXTERNAL_STORAGE`, no exact-alar
 - Target audience: general, not designed for children; no data collected from anyone.
 - News app / government app / financial features: **no**.
 - Data deletion request URL: not required, since no data is collected.
-- Privacy policy URL: publish `docs/privacy-policy.html` later, only after the owner agrees. Nothing has been published.
+- Privacy policy URL: published at https://al3nkboot.github.io/books-world/privacy-policy.html. Contact email: hazard7791@gmail.com.
 
 ## Owner actions still pending (not done by this build)
 
 - Create the public repository and merge the pull request.
-- Publish the privacy policy page.
 - Create the upload key and the Play Console listing.
 - Fill and submit the Data safety form.
