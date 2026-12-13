@@ -54,7 +54,7 @@ class BackupValidatorTest {
 
     @Test
     fun rejectsWrongBackupVersion() {
-        val payload = validPayload().copy(backupVersion = 2)
+        val payload = validPayload().copy(backupVersion = 3)
         assertFalse(BackupValidator.validate(payload))
     }
 }

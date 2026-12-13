@@ -68,7 +68,7 @@ class BackupRoundTripTest {
         assertNotNull(decoded)
         decoded!!
 
-        assertEquals(1, decoded.backupVersion)
+        assertEquals(2, decoded.backupVersion)
         assertEquals(payload, decoded)
         assertEquals(settings, BackupMapper.toSettings(decoded.settings))
 

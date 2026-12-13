@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.midroid5g.booksworld.BooksWorldApp
+import com.midroid5g.booksworld.widget.ReadingWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -23,6 +24,7 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 val settings = app.settings.flow.first()
+                ReadingWidgetUpdater.update(app)
                 if (settings.reminderEnabled) {
                     app.reminders.schedule(settings.reminderHour, settings.reminderMinute)
                 }

@@ -11,12 +11,16 @@ import java.util.Base64
 
 @Serializable
 data class BackupPayload(
-    val backupVersion: Int = 1,
+    val backupVersion: Int = 2,
     val settings: BackupSettings,
     val books: List<BackupBook> = emptyList(),
     val sessions: List<BackupSession> = emptyList(),
     val quotes: List<BackupQuote> = emptyList(),
     val criteria: List<BackupCriterion> = emptyList(),
+    // Added in 1.2.0 (backup version 2). Version 1 files lack these and
+    // restore with empty defaults.
+    val tags: List<BackupTag> = emptyList(),
+    val bookTags: List<BackupBookTag> = emptyList(),
 )
 
 @Serializable
@@ -45,6 +49,19 @@ data class BackupBook(
     val finishedAt: Long? = null,
     val overallRating: Int? = null,
     val coverBase64: String? = null,
+    val shelf: String? = null,
+)
+
+@Serializable
+data class BackupTag(
+    val id: Long,
+    val name: String,
+)
+
+@Serializable
+data class BackupBookTag(
+    val bookId: Long,
+    val tagId: Long,
 )
 
 @Serializable
@@ -75,7 +92,7 @@ data class BackupCriterion(
 object BackupValidator {
 
     fun validate(payload: BackupPayload): Boolean {
-        if (payload.backupVersion != 1) return false
+        if (payload.backupVersion !in 1..2) return false
         if (payload.settings.targetPages <= 0) return false
 
         val bookIds = payload.books.map { it.id }
@@ -106,6 +123,25 @@ object BackupValidator {
         if (payload.quotes.any { it.bookId !in knownBooks }) return false
         if (payload.criteria.any { it.bookId !in knownBooks || it.stars !in 0..5 }) return false
 
+        val tagIds = payload.tags.map { it.id }
+        if (tagIds.distinct().size != tagIds.size) return false
+        if (payload.tags.any { it.name.isBlank() }) return false
+        if (payload.tags.map { it.name }.distinct().size != payload.tags.size) return false
+        if (payload.bookTags.map { it.bookId to it.tagId }.distinct().size !=
+            payload.bookTags.size
+        ) {
+            return false
+        }
+        if (payload.bookTags.any { it.bookId !in knownBooks || it.tagId !in tagIds.toSet() }) {
+            return false
+        }
+        if (payload.books.any {
+                it.shelf != null && it.shelf !in setOf("WANT_TO_READ", "ABANDONED")
+            }
+        ) {
+            return false
+        }
+
         return true
     }
 }
@@ -122,7 +158,7 @@ object BackupCodec {
     fun decode(text: String): BackupPayload? =
         runCatching { json.decodeFromString<BackupPayload>(text) }
             .getOrNull()
-            ?.takeIf { it.backupVersion == 1 }
+            ?.takeIf { it.backupVersion in 1..2 }
 }
 
 object BackupMapper {
@@ -137,6 +173,7 @@ object BackupMapper {
         finishedAt = book.finishedAt,
         overallRating = book.overallRating,
         coverBase64 = coverBytes?.let { Base64.getEncoder().encodeToString(it) },
+        shelf = book.shelf,
     )
 
     fun toBook(book: BackupBook, coverPath: String?): Book = Book(
@@ -149,6 +186,7 @@ object BackupMapper {
         addedAt = book.addedAt,
         finishedAt = book.finishedAt,
         overallRating = book.overallRating,
+        shelf = book.shelf,
     )
 
     fun toBackup(session: ReadingSession): BackupSession = BackupSession(
@@ -182,6 +220,16 @@ object BackupMapper {
         pageNumber = quote.pageNumber,
         createdAt = quote.createdAt,
     )
+
+    fun toBackup(tag: Tag): BackupTag = BackupTag(tag.id, tag.name)
+
+    fun toTag(tag: BackupTag): Tag = Tag(tag.id, tag.name)
+
+    fun toBackup(bookTag: BookTag): BackupBookTag =
+        BackupBookTag(bookTag.bookId, bookTag.tagId)
+
+    fun toBookTag(bookTag: BackupBookTag): BookTag =
+        BookTag(bookTag.bookId, bookTag.tagId)
 
     fun toBackup(rating: BookCriterionRating): BackupCriterion =
         BackupCriterion(rating.bookId, rating.criterionKey, rating.stars)

@@ -28,6 +28,8 @@ class BackupRepository(
                     sessions = dao.allSessionsOnce().map(BackupMapper::toBackup),
                     quotes = dao.allQuotesOnce().map(BackupMapper::toBackup),
                     criteria = dao.allCriterionRatingsOnce().map(BackupMapper::toBackup),
+                    tags = dao.allTagsOnce().map(BackupMapper::toBackup),
+                    bookTags = dao.allBookTagsOnce().map(BackupMapper::toBackup),
                 )
             }
             val text = BackupCodec.encode(payload)
@@ -59,6 +61,8 @@ class BackupRepository(
         return try {
             withContext(Dispatchers.IO) {
                 database.withTransaction {
+                    dao.clearBookTags()
+                    dao.clearTags()
                     dao.clearCriterionRatings()
                     dao.clearQuotes()
                     dao.clearSessions()
@@ -69,6 +73,8 @@ class BackupRepository(
                     payload.sessions.forEach { dao.insertSession(BackupMapper.toSession(it)) }
                     payload.quotes.forEach { dao.insertQuote(BackupMapper.toQuote(it)) }
                     payload.criteria.forEach { dao.insertCriterionRating(BackupMapper.toRating(it)) }
+                    payload.tags.forEach { dao.insertTag(BackupMapper.toTag(it)) }
+                    payload.bookTags.forEach { dao.insertBookTag(BackupMapper.toBookTag(it)) }
                 }
                 covers.clearAll()
                 coverBytes.forEach { (id, bytes) ->

@@ -245,4 +245,44 @@
         <item quantity="many">%1$d اقتباساً</item>
         <item quantity="other">%1$d اقتباس</item>
     </plurals>
+
+    <!-- أرفف ووسوم 1.2 -->
+    <string name="book_status_want_to_read">لاحقاً</string>
+    <string name="book_status_abandoned">لم أكمله</string>
+    <string name="book_shelf_title">الرف</string>
+    <string name="book_shelf_none">تلقائي</string>
+    <string name="book_tags_title">الوسوم</string>
+    <string name="book_tag_hint">وسم جديد</string>
+    <string name="book_tag_add">إضافة وسم</string>
+    <string name="book_tag_remove">إزالة الوسم %1$s</string>
+
+    <!-- حصيلة السنة 1.2 -->
+    <string name="year_recap_title">حصيلة السنة</string>
+    <string name="year_recap_open">شاهد حصيلة سنتك</string>
+    <string name="year_recap_prev">السنة السابقة</string>
+    <string name="year_recap_next">السنة التالية</string>
+    <string name="year_recap_finished">كتب منتهية</string>
+    <string name="year_recap_pages">صفحات مقروءة</string>
+    <string name="year_recap_days">أيام قراءة</string>
+    <string name="year_recap_streak">أطول سلسلة</string>
+    <string name="year_recap_best_day">أفضل يوم: %1$s · %2$s</string>
+    <string name="year_recap_months">الصفحات كل شهر</string>
+    <string name="year_recap_authors">أعلى المؤلفين</string>
+    <string name="year_recap_empty">لا شيء مسجلاً في هذه السنة بعد.</string>
+    <string name="year_recap_share">مشاركة بطاقة الحصيلة</string>
+    <string name="year_recap_card_title">قراءتي في %1$s</string>
+
+    <!-- مؤقت 1.2 -->
+    <string name="timer_title">مؤقت القراءة</string>
+    <string name="timer_start">ابدأ القراءة</string>
+    <string name="timer_finish">أنهيت</string>
+    <string name="timer_cancel">إلغاء المؤقت</string>
+    <string name="timer_duration">قرأت لمدة %1$s</string>
+    <string name="timer_log_title">تسجيل هذه الجلسة</string>
+
+    <!-- ويدجت 1.2 -->
+    <string name="widget_name">عالم الكتب</string>
+    <string name="widget_description">سلسلتك وكتابك الجاري</string>
+    <string name="widget_no_book">لا كتاب قيد القراءة</string>
+    <string name="widget_page">الصفحة %1$s من %2$s</string>
 </resources>

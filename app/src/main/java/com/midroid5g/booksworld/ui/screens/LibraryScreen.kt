@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -63,17 +65,24 @@ fun LibraryScreen(
 ) {
     val books by viewModel.books.collectAsState()
     val sessions by viewModel.sessions.collectAsState()
+    val tags by viewModel.tags.collectAsState()
+    val bookTags by viewModel.bookTags.collectAsState()
     val settings by viewModel.settings.collectAsState()
     var query by remember { mutableStateOf("") }
     var statusFilter by remember { mutableStateOf<BookStatus?>(null) }
+    var tagFilter by remember { mutableStateOf<Long?>(null) }
     var sortMenuOpen by remember { mutableStateOf(false) }
 
     val filtered = LibrarySorter.sort(books, sessions, settings.librarySort).filter { book ->
         val text = query.trim()
         (text.isEmpty() || book.title.contains(text, ignoreCase = true) ||
             book.author?.contains(text, ignoreCase = true) == true) &&
-            (statusFilter == null || book.status() == statusFilter)
+            (statusFilter == null || book.status() == statusFilter) &&
+            (tagFilter == null || bookTags.any { it.bookId == book.id && it.tagId == tagFilter })
     }
+    val tagsByBook = bookTags.groupBy({ it.bookId }, { link ->
+        tags.firstOrNull { it.id == link.tagId }?.name
+    }).mapValues { entry -> entry.value.filterNotNull() }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -130,20 +139,48 @@ fun LibraryScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilterChip(
                     selected = statusFilter == null,
                     onClick = { statusFilter = null },
-                    label = { Text(stringResource(R.string.action_all)) },
+                    label = {
+                        Text(
+                            stringResource(R.string.action_all) +
+                                " (${books.size})",
+                        )
+                    },
                 )
                 BookStatus.entries.forEach { status ->
                     FilterChip(
                         selected = statusFilter == status,
                         onClick = { statusFilter = if (statusFilter == status) null else status },
-                        label = { Text(stringResource(status.labelRes())) },
+                        label = {
+                            Text(
+                                stringResource(status.labelRes()) +
+                                    " (${books.count { it.status() == status }})",
+                            )
+                        },
                     )
+                }
+            }
+            if (tags.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    tags.forEach { tag ->
+                        FilterChip(
+                            selected = tagFilter == tag.id,
+                            onClick = { tagFilter = if (tagFilter == tag.id) null else tag.id },
+                            label = { Text(tag.name) },
+                        )
+                    }
                 }
             }
 
@@ -166,7 +203,7 @@ fun LibraryScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(filtered, key = { it.id }) { book ->
-                        BookRow(book = book, onClick = { onOpenBook(book.id) })
+                        BookRow(book = book, tags = tagsByBook[book.id].orEmpty(), onClick = { onOpenBook(book.id) })
                     }
                 }
             }
@@ -184,7 +221,7 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun BookRow(book: Book, onClick: () -> Unit) {
+private fun BookRow(book: Book, tags: List<String>, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -250,6 +287,15 @@ private fun BookRow(book: Book, onClick: () -> Unit) {
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
+                if (tags.isNotEmpty()) {
+                    Text(
+                        text = tags.joinToString(" · "),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -268,4 +314,6 @@ fun BookStatus.labelRes(): Int = when (this) {
     BookStatus.NEW -> R.string.book_status_new
     BookStatus.READING -> R.string.book_status_reading
     BookStatus.FINISHED -> R.string.book_status_finished
+    BookStatus.WANT_TO_READ -> R.string.book_status_want_to_read
+    BookStatus.ABANDONED -> R.string.book_status_abandoned
 }

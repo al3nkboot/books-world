@@ -16,6 +16,8 @@ data class Book(
     val addedAt: Long = System.currentTimeMillis(),
     val finishedAt: Long? = null,
     val overallRating: Int? = null,
+    /** Explicit shelf: WANT_TO_READ or ABANDONED, null derives from progress. */
+    val shelf: String? = null,
 )
 
 @Entity(
@@ -75,4 +77,37 @@ data class Quote(
     val text: String,
     val pageNumber: Int? = null,
     val createdAt: Long = System.currentTimeMillis(),
+)
+
+@Entity(
+    tableName = "tags",
+    indices = [Index(value = ["name"], unique = true)],
+)
+data class Tag(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+)
+
+@Entity(
+    tableName = "book_tags",
+    primaryKeys = ["bookId", "tagId"],
+    foreignKeys = [
+        ForeignKey(
+            entity = Book::class,
+            parentColumns = ["id"],
+            childColumns = ["bookId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = Tag::class,
+            parentColumns = ["id"],
+            childColumns = ["tagId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("bookId"), Index("tagId")],
+)
+data class BookTag(
+    val bookId: Long,
+    val tagId: Long,
 )

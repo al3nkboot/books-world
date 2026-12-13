@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Year recap screen from Achievements: finished books, pages, reading days, longest streak, best day, pages by month, top authors, shareable recap card.
+- Later and Unfinished shelves plus free-form tags per book, with shelf/tag filtering and counts in the library. Progress still derives from sessions.
+- Home-screen widget with the current streak and the book in progress; updates on logging, app open and reboot.
+- Reading session timer on the book screen; stopping opens the log dialog with the duration and a suggested page count. Durations are not stored.
+- Room schema version 2 (additive migration: shelf column, tags tables). Backup format version 2 carries shelves and tags; version 1 backups still restore.
+- Still no internet permission in either flavor.
+
 ## 1.1.1
 
 - Session correction: undo after logging, edit/delete sessions, backdated logging; progress recalculated from sessions.

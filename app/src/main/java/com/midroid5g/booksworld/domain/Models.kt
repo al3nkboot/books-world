@@ -13,7 +13,7 @@ enum class AppLanguage(val tag: String?) {
     ENGLISH("en"),
 }
 
-enum class BookStatus { NEW, READING, FINISHED }
+enum class BookStatus { NEW, READING, FINISHED, WANT_TO_READ, ABANDONED }
 
 data class Settings(
     val targetPages: Int = 20,
@@ -27,10 +27,15 @@ data class Settings(
     val language: AppLanguage = AppLanguage.SYSTEM,
 )
 
-fun Book.status(): BookStatus = when {
-    currentPage <= 0 -> BookStatus.NEW
-    currentPage >= pageCount -> BookStatus.FINISHED
-    else -> BookStatus.READING
+fun Book.status(): BookStatus = when (shelf) {
+    // An explicitly chosen shelf wins over the progress-derived status.
+    BookStatus.WANT_TO_READ.name -> BookStatus.WANT_TO_READ
+    BookStatus.ABANDONED.name -> BookStatus.ABANDONED
+    else -> when {
+        currentPage <= 0 -> BookStatus.NEW
+        currentPage >= pageCount -> BookStatus.FINISHED
+        else -> BookStatus.READING
+    }
 }
 
 fun Book.progressPercent(): Int =

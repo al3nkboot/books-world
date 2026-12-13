@@ -43,6 +43,7 @@ import com.midroid5g.booksworld.ui.screens.LibraryScreen
 import com.midroid5g.booksworld.ui.screens.QuotesScreen
 import com.midroid5g.booksworld.ui.screens.RatingScreen
 import com.midroid5g.booksworld.ui.screens.SettingsScreen
+import com.midroid5g.booksworld.ui.screens.YearRecapScreen
 
 object Routes {
     const val HOME = "home"
@@ -55,6 +56,7 @@ object Routes {
     const val QUOTES = "quotes"
     const val RATING = "rating/{bookId}"
     const val ABOUT = "about"
+    const val YEAR_RECAP = "yearRecap"
 
     fun book(bookId: Long): String = "book/$bookId"
     fun edit(bookId: Long?): String = "bookEdit?bookId=${bookId ?: 0L}"
@@ -121,6 +123,7 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
         currentRoute == Routes.QUOTES -> R.string.quotes_title
         currentRoute?.startsWith("rating/") == true -> R.string.rating_title
         currentRoute == Routes.ABOUT -> R.string.settings_about
+        currentRoute == Routes.YEAR_RECAP -> R.string.year_recap_title
         else -> R.string.nav_home
     }
 
@@ -205,7 +208,13 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
                     onOpenQuotes = { navController.navigate(Routes.QUOTES) },
                 )
             }
-            composable(Routes.ACHIEVEMENTS) { AchievementsScreen(viewModel) }
+            composable(Routes.ACHIEVEMENTS) {
+                AchievementsScreen(
+                    viewModel = viewModel,
+                    onOpenYearRecap = { navController.navigate(Routes.YEAR_RECAP) },
+                )
+            }
+            composable(Routes.YEAR_RECAP) { YearRecapScreen(viewModel) }
             composable(Routes.SETTINGS) {
                 SettingsScreen(
                     viewModel = viewModel,
