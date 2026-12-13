@@ -12,7 +12,10 @@ import androidx.compose.runtime.getValue
 import com.midroid5g.booksworld.ui.AppViewModel
 import com.midroid5g.booksworld.ui.BooksWorldRoot
 import com.midroid5g.booksworld.ui.theme.BooksWorldTheme
+import androidx.lifecycle.lifecycleScope
+import com.midroid5g.booksworld.widget.ReadingWidgetUpdater
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -25,6 +28,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        lifecycleScope.launch { ReadingWidgetUpdater.update(this@MainActivity) }
         setContent {
             val settings by viewModel.settings.collectAsState()
             LaunchedEffect(Unit) {

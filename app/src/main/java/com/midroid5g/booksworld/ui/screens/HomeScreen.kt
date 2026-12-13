@@ -88,7 +88,9 @@ fun HomeScreen(viewModel: AppViewModel, onOpenLibrary: () -> Unit) {
         0f
     }
 
-    val activeBooks = books.filter { it.status() != BookStatus.FINISHED }
+    val activeBooks = books.filter {
+        it.status() == BookStatus.NEW || it.status() == BookStatus.READING
+    }
     var selectedId by rememberSaveable { mutableLongStateOf(0L) }
     val selectedBook = when {
         activeBooks.size == 1 -> activeBooks.first()

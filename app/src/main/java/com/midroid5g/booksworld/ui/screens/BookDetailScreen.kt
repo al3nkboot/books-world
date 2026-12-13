@@ -18,7 +18,11 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -28,6 +32,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -43,7 +48,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.midroid5g.booksworld.R
 import com.midroid5g.booksworld.data.ReadingSession
+import com.midroid5g.booksworld.domain.BookStatus
 import com.midroid5g.booksworld.domain.CalendarType
+import com.midroid5g.booksworld.domain.ReadingTimer
 import com.midroid5g.booksworld.domain.PaceCalculator
 import com.midroid5g.booksworld.domain.remainingPages
 import com.midroid5g.booksworld.domain.progressPercent
@@ -52,6 +59,7 @@ import com.midroid5g.booksworld.ui.AppViewModel
 import com.midroid5g.booksworld.ui.components.CoverImage
 import com.midroid5g.booksworld.ui.components.SessionDateField
 import com.midroid5g.booksworld.ui.components.formatDay
+import com.midroid5g.booksworld.ui.components.localizeDigits
 import com.midroid5g.booksworld.ui.components.normalizeDigits
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
@@ -69,6 +77,11 @@ fun BookDetailScreen(
     val settings by viewModel.settings.collectAsState()
     var confirmDelete by remember { mutableStateOf(false) }
     var editingSession by remember { mutableStateOf<ReadingSession?>(null) }
+    val tags by viewModel.tags.collectAsState()
+    val bookTags by viewModel.bookTags.collectAsState()
+    val timer by viewModel.timer.collectAsState()
+    var newTag by remember { mutableStateOf("") }
+    var timerDialogSeconds by remember { mutableStateOf<Long?>(null) }
 
     val current = book
     if (current == null) {
@@ -160,6 +173,119 @@ fun BookDetailScreen(
                 }
             }
 
+
+            HorizontalDivider()
+
+            Text(
+                text = stringResource(R.string.book_shelf_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(
+                    selected = current.shelf == null,
+                    onClick = { viewModel.setShelf(bookId, null) },
+                    label = { Text(stringResource(R.string.book_shelf_none)) },
+                )
+                listOf(BookStatus.WANT_TO_READ, BookStatus.ABANDONED).forEach { shelf ->
+                    FilterChip(
+                        selected = current.shelf == shelf.name,
+                        onClick = {
+                            viewModel.setShelf(
+                                bookId,
+                                if (current.shelf == shelf.name) null else shelf,
+                            )
+                        },
+                        label = { Text(stringResource(shelf.labelRes())) },
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.book_tags_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            val myTags = bookTags.filter { it.bookId == bookId }
+                .mapNotNull { link -> tags.firstOrNull { it.id == link.tagId } }
+            if (myTags.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    myTags.forEach { tag ->
+                        InputChip(
+                            selected = false,
+                            onClick = { viewModel.removeTag(bookId, tag.id) },
+                            label = { Text(tag.name + " \u00d7") },
+                        )
+                    }
+                }
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = newTag,
+                    onValueChange = { newTag = it.take(40) },
+                    label = { Text(stringResource(R.string.book_tag_hint)) },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                Button(
+                    onClick = {
+                        viewModel.addTag(bookId, newTag)
+                        newTag = ""
+                    },
+                    enabled = newTag.isNotBlank(),
+                ) { Text(stringResource(R.string.book_tag_add)) }
+            }
+
+            HorizontalDivider()
+
+            Text(
+                text = stringResource(R.string.timer_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            val running = timer?.takeIf { it.bookId == bookId }
+            if (running == null) {
+                Button(
+                    onClick = { viewModel.startTimer(bookId) },
+                    enabled = current.remainingPages() > 0,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.timer_start)) }
+            } else {
+                var elapsed by remember(running.startedAtMillis) {
+                    mutableStateOf(
+                        (System.currentTimeMillis() - running.startedAtMillis) / 1000,
+                    )
+                }
+                LaunchedEffect(running.startedAtMillis) {
+                    while (true) {
+                        elapsed =
+                            (System.currentTimeMillis() - running.startedAtMillis) / 1000
+                        kotlinx.coroutines.delay(1000)
+                    }
+                }
+                Text(
+                    text = localizeDigits(ReadingTimer.formatDuration(elapsed)),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = { timerDialogSeconds = viewModel.stopTimer() },
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.timer_finish)) }
+                    OutlinedButton(
+                        onClick = { viewModel.cancelTimer() },
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.timer_cancel)) }
+                }
+            }
+
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onEdit, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -233,6 +359,59 @@ fun BookDetailScreen(
                 }
             }
         }
+    }
+
+
+    timerDialogSeconds?.let { seconds ->
+        val todayPages = sessions
+            .filter { it.readOn == java.time.LocalDate.now().toEpochDay() }
+            .sumOf { it.pagesRead }
+        val suggested = ReadingTimer.suggestedPages(
+            goalRemaining = settings.targetPages - todayPages,
+            lastLoggedPages = bookSessions.firstOrNull()?.pagesRead,
+            bookRemaining = current.remainingPages(),
+        )
+        var text by remember(seconds) { mutableStateOf(suggested.toString()) }
+        val pages = normalizeDigits(text).toIntOrNull() ?: 0
+        AlertDialog(
+            onDismissRequest = { timerDialogSeconds = null },
+            title = { Text(stringResource(R.string.timer_log_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = stringResource(
+                            R.string.timer_duration,
+                            localizeDigits(ReadingTimer.formatDuration(seconds)),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { value ->
+                            text = normalizeDigits(value).filter { it.isDigit() }.take(5)
+                        },
+                        label = { Text(stringResource(R.string.home_add_pages)) },
+                        singleLine = true,
+                        isError = pages > current.remainingPages(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        timerDialogSeconds = null
+                        viewModel.logPages(bookId, pages)
+                    },
+                    enabled = pages in 1..current.remainingPages(),
+                ) { Text(stringResource(R.string.action_add)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { timerDialogSeconds = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 
     editingSession?.let { session ->

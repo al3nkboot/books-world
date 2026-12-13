@@ -205,4 +205,44 @@
         <item quantity="one">%1$d quote</item>
         <item quantity="other">%1$d quotes</item>
     </plurals>
+
+    <!-- 1.2 shelves and tags -->
+    <string name="book_status_want_to_read">Later</string>
+    <string name="book_status_abandoned">Unfinished</string>
+    <string name="book_shelf_title">Shelf</string>
+    <string name="book_shelf_none">Automatic</string>
+    <string name="book_tags_title">Tags</string>
+    <string name="book_tag_hint">New tag</string>
+    <string name="book_tag_add">Add tag</string>
+    <string name="book_tag_remove">Remove tag %1$s</string>
+
+    <!-- 1.2 year recap -->
+    <string name="year_recap_title">Year recap</string>
+    <string name="year_recap_open">See your year recap</string>
+    <string name="year_recap_prev">Previous year</string>
+    <string name="year_recap_next">Next year</string>
+    <string name="year_recap_finished">Books finished</string>
+    <string name="year_recap_pages">Pages read</string>
+    <string name="year_recap_days">Reading days</string>
+    <string name="year_recap_streak">Longest streak</string>
+    <string name="year_recap_best_day">Best day: %1$s · %2$s</string>
+    <string name="year_recap_months">Pages by month</string>
+    <string name="year_recap_authors">Top authors</string>
+    <string name="year_recap_empty">Nothing recorded this year yet.</string>
+    <string name="year_recap_share">Share recap card</string>
+    <string name="year_recap_card_title">My reading in %1$s</string>
+
+    <!-- 1.2 timer -->
+    <string name="timer_title">Reading timer</string>
+    <string name="timer_start">Start reading</string>
+    <string name="timer_finish">Finished</string>
+    <string name="timer_cancel">Cancel timer</string>
+    <string name="timer_duration">You read for %1$s</string>
+    <string name="timer_log_title">Log this session</string>
+
+    <!-- 1.2 widget -->
+    <string name="widget_name">Books World</string>
+    <string name="widget_description">Your streak and current book</string>
+    <string name="widget_no_book">No book in progress</string>
+    <string name="widget_page">Page %1$s of %2$s</string>
 </resources>

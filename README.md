@@ -19,6 +19,8 @@
 - بطاقة قراءة تُشارك عبر قائمة النظام أو تُحفظ في المعرض.
 - تقويم إنجازات شهري بعلامات الاكتمال والجزئي والراحة، وسجل قراءة كامل.
 - إعدادات الثيم وهدف الصفحات وأيام الراحة ونوع التقويم والتذكير اليومي.
+- حصيلة سنة كاملة بأرقامها ورسومها وبطاقة مشاركة، ورفّا «لاحقاً» و«لم أكمله» ووسوم حرّة لكل كتاب.
+- ويدجت للشاشة الرئيسية بسلسلتك وكتابك الجاري، ومؤقت جلسة قراءة داخل شاشة الكتاب.
 
 ## البيانات والخصوصية
 
@@ -54,7 +56,7 @@ https://paypal.me/Midroid5G
 
 ## English
 
-Books World is a fully local reading journal for Android: a daily page goal, one-tap logging, a star for every completed day, a streak with monthly rest days that do not break it, a library with covers, ratings, quotes, a shareable reading card, a Gregorian/Hijri achievements calendar, and a single-file JSON backup through the system file picker.
+Books World is a fully local reading journal for Android: a daily page goal, one-tap logging, a star for every completed day, a streak with monthly rest days that do not break it, a library with covers, ratings, quotes, a shareable reading card, a Gregorian/Hijri achievements calendar, a year recap with a shareable card, Later/Unfinished shelves with tags, a home-screen widget, a reading timer, and a single-file JSON backup through the system file picker.
 
 Everything stays on the device: no accounts, no server, no ads, no analytics, and no internet permission. Built with Kotlin, Jetpack Compose and Room; Arabic first with a full English fallback.
 

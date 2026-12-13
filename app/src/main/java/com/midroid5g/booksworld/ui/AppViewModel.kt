@@ -9,13 +9,17 @@ import com.midroid5g.booksworld.BooksWorldApp
 import com.midroid5g.booksworld.LanguageContext
 import com.midroid5g.booksworld.data.Book
 import com.midroid5g.booksworld.data.BookCriterionRating
+import com.midroid5g.booksworld.data.BookTag
 import com.midroid5g.booksworld.data.Quote
+import com.midroid5g.booksworld.data.Tag
 import com.midroid5g.booksworld.data.ReadingSession
 import com.midroid5g.booksworld.R
 import com.midroid5g.booksworld.domain.AppLanguage
 import com.midroid5g.booksworld.domain.SessionError
 import com.midroid5g.booksworld.domain.SessionProgressCalculator
+import com.midroid5g.booksworld.domain.BookStatus
 import com.midroid5g.booksworld.domain.Settings
+import com.midroid5g.booksworld.widget.ReadingWidgetUpdater
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -54,6 +58,55 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     val criteria: StateFlow<List<BookCriterionRating>> =
         dao.criterionRatings().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val tags: StateFlow<List<Tag>> =
+        dao.tags().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val bookTags: StateFlow<List<BookTag>> =
+        dao.bookTags().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Running reading timer: book plus start instant. Never persisted. */
+    data class TimerState(val bookId: Long, val startedAtMillis: Long)
+
+    val timer = MutableStateFlow<TimerState?>(null)
+
+    fun startTimer(bookId: Long) {
+        timer.value = TimerState(bookId, System.currentTimeMillis())
+    }
+
+    fun cancelTimer() {
+        timer.value = null
+    }
+
+    /** Stops the timer and returns elapsed seconds, or null if not running. */
+    fun stopTimer(): Long? {
+        val state = timer.value ?: return null
+        timer.value = null
+        return ((System.currentTimeMillis() - state.startedAtMillis) / 1000)
+            .coerceAtLeast(0)
+    }
+
+    fun setShelf(bookId: Long, shelf: BookStatus?) {
+        viewModelScope.launch {
+            val book = dao.bookOnce(bookId) ?: return@launch
+            dao.updateBook(book.copy(shelf = shelf?.name))
+            ReadingWidgetUpdater.update(app)
+        }
+    }
+
+    fun addTag(bookId: Long, rawName: String) {
+        val name = rawName.trim()
+        if (name.isEmpty()) return
+        viewModelScope.launch {
+            val existing = dao.tagByName(name)
+            val tagId = existing?.id ?: dao.insertTag(Tag(name = name))
+            if (tagId > 0) dao.insertBookTag(BookTag(bookId, tagId))
+        }
+    }
+
+    fun removeTag(bookId: Long, tagId: Long) {
+        viewModelScope.launch { dao.deleteBookTag(bookId, tagId) }
+    }
 
     /** One-shot message for snackbars. */
     val message = MutableStateFlow<UiMessage?>(null)
@@ -122,6 +175,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val previousLanguage = app.settings.flow.first().language
             val ok = app.backup.import(uri)
             if (ok) {
+                ReadingWidgetUpdater.update(app)
                 val restored = app.settings.flow.first()
                 if (restored.reminderEnabled) {
                     app.reminders.schedule(restored.reminderHour, restored.reminderMinute)
@@ -205,8 +259,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 loggedPages = allowed
                 finished = total + allowed >= book.pageCount
-                recalculateBook(book)
+                recalculateBook(book.copy(shelf = null))
             }
+            ReadingWidgetUpdater.update(app)
             val sessionId = loggedSessionId ?: return@launch
             notify(
                 text = if (finished) {
@@ -235,7 +290,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     recalculateBook(book)
                 }
             }
-            if (deleted) notify(localizedText(R.string.session_undone))
+            if (deleted) {
+                ReadingWidgetUpdater.update(app)
+                notify(localizedText(R.string.session_undone))
+            }
         }
     }
 
@@ -262,6 +320,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 recalculateBook(book)
                 updated = true
             }
+            if (updated) ReadingWidgetUpdater.update(app)
             when {
                 error != null -> notify(sessionErrorText(error!!))
                 updated -> notify(localizedText(R.string.session_updated))
@@ -280,6 +339,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             if (deleted) {
+                ReadingWidgetUpdater.update(app)
                 notify(
                     text = localizedText(R.string.session_deleted),
                     actionLabel = localizedText(R.string.action_undo),
@@ -304,7 +364,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 recalculateBook(book)
                 restored = true
             }
-            if (restored) notify(localizedText(R.string.session_restored))
+            if (restored) {
+                ReadingWidgetUpdater.update(app)
+                notify(localizedText(R.string.session_restored))
+            }
         }
     }
 

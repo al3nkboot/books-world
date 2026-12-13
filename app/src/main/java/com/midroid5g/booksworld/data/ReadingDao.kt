@@ -102,6 +102,36 @@ interface ReadingDao {
     @Query("DELETE FROM criterion_ratings WHERE bookId = :bookId AND criterionKey = :key")
     suspend fun deleteCriterionRating(bookId: Long, key: String)
 
+    @Query("SELECT * FROM tags ORDER BY name")
+    fun tags(): Flow<List<Tag>>
+
+    @Query("SELECT * FROM tags")
+    suspend fun allTagsOnce(): List<Tag>
+
+    @Query("SELECT * FROM tags WHERE name = :name")
+    suspend fun tagByName(name: String): Tag?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertTag(tag: Tag): Long
+
+    @Query("SELECT * FROM book_tags")
+    fun bookTags(): Flow<List<BookTag>>
+
+    @Query("SELECT * FROM book_tags")
+    suspend fun allBookTagsOnce(): List<BookTag>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertBookTag(bookTag: BookTag)
+
+    @Query("DELETE FROM book_tags WHERE bookId = :bookId AND tagId = :tagId")
+    suspend fun deleteBookTag(bookId: Long, tagId: Long)
+
+    @Query("DELETE FROM book_tags")
+    suspend fun clearBookTags()
+
+    @Query("DELETE FROM tags")
+    suspend fun clearTags()
+
     @Query("DELETE FROM criterion_ratings")
     suspend fun clearCriterionRatings()
 

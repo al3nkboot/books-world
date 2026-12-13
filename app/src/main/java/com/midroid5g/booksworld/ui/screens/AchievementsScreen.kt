@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,7 +61,7 @@ import java.util.Locale
 import androidx.compose.runtime.mutableIntStateOf
 
 @Composable
-fun AchievementsScreen(viewModel: AppViewModel) {
+fun AchievementsScreen(viewModel: AppViewModel, onOpenYearRecap: () -> Unit = {}) {
     val settings by viewModel.settings.collectAsState()
     val sessions by viewModel.sessions.collectAsState()
     val books by viewModel.books.collectAsState()
@@ -161,6 +162,12 @@ fun AchievementsScreen(viewModel: AppViewModel) {
                         restDays = stats.restDays,
                     )
                 }
+            }
+        }
+
+        item {
+            Button(onClick = onOpenYearRecap, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.year_recap_open))
             }
         }
 

@@ -55,6 +55,43 @@ class BackupCompatTest {
     }
 
     @Test
+    fun version1BackupRestoresWithEmptyTagsAndNoShelf() {
+        val json = """
+            {
+              "backupVersion": 1,
+              "settings": {"targetPages": 20},
+              "books": [{"id": 1, "title": "Old", "pageCount": 100, "currentPage": 5}],
+              "sessions": [], "quotes": [], "criteria": []
+            }
+        """.trimIndent()
+        val decoded = BackupCodec.decode(json)
+        assertNotNull(decoded)
+        decoded!!
+        assertTrue(BackupValidator.validate(decoded))
+        assertEquals(emptyList<BackupTag>(), decoded.tags)
+        assertEquals(null, decoded.books.single().shelf)
+    }
+
+    @Test
+    fun version2TagsShelfRoundTrip() {
+        val payload = BackupPayload(
+            settings = BackupMapper.toBackup(Settings()),
+            books = listOf(
+                BackupBook(id = 1, title = "A", pageCount = 100, shelf = "ABANDONED"),
+            ),
+            tags = listOf(BackupTag(7, "روايات")),
+            bookTags = listOf(BackupBookTag(1, 7)),
+        )
+        val decoded = BackupCodec.decode(BackupCodec.encode(payload))
+        assertNotNull(decoded)
+        decoded!!
+        assertEquals(2, decoded.backupVersion)
+        assertTrue(BackupValidator.validate(decoded))
+        assertEquals(payload, decoded)
+        assertEquals("ABANDONED", BackupMapper.toBook(decoded.books.single(), null).shelf)
+    }
+
+    @Test
     fun unknownSortAndLanguageValuesFallBackToDefaults() {
         val backup = BackupSettings(librarySort = "SIDEWAYS", language = "KLINGON")
         val settings = BackupMapper.toSettings(backup)
