@@ -36,12 +36,28 @@ class CoverStore(private val context: Context) {
 
     /** Copies an image picked or captured by the user into internal storage. */
     fun save(bookId: Long, uri: Uri): String? {
-        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
-        return save(bookId, bytes)
+        val resolver = context.contentResolver
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+        val bytes = resolver.openInputStream(uri)?.use {
+            CoverDecoding.readLimited(it, CoverDecoding.MAX_FILE_BYTES)
+        } ?: return null
+
+        val opts = BitmapFactory.Options().apply {
+            inSampleSize = CoverDecoding.inSampleSize(bounds.outWidth, bounds.outHeight, MAX_SIDE)
+        }
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: return null
+        return write(bookId, bitmap)
     }
 
     fun save(bookId: Long, bytes: ByteArray): String? {
         val bitmap = decodeScaled(bytes) ?: return null
+        return write(bookId, bitmap)
+    }
+
+    private fun write(bookId: Long, bitmap: Bitmap): String? {
         val target = File(dir, "$bookId.jpg")
         FileOutputStream(target).use { out -> bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out) }
         bitmap.recycle()
@@ -52,9 +68,9 @@ class CoverStore(private val context: Context) {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (bounds.outWidth / sample > MAX_SIDE || bounds.outHeight / sample > MAX_SIDE) sample *= 2
-        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        val opts = BitmapFactory.Options().apply {
+            inSampleSize = CoverDecoding.inSampleSize(bounds.outWidth, bounds.outHeight, MAX_SIDE)
+        }
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
     }
 
