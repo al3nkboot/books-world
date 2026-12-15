@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Cover images are decoded sampled at 512px for display, and cover files are capped at 32MB, so large covers no longer exhaust memory. Added image-processing unit tests.
+- No schema, backup format, or permission changes. Still no internet permission in either flavor.
+
 ## 1.2.0
 
 - Year recap screen from Achievements: finished books, pages, reading days, longest streak, best day, pages by month, top authors, shareable recap card.
