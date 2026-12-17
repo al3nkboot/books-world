@@ -6,6 +6,7 @@ import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import java.io.InputStream
 
 /** One JSON file, chosen by the user through the system picker. Covers travel as base64. */
 class BackupRepository(
@@ -16,6 +17,15 @@ class BackupRepository(
 ) {
 
     private val dao = database.readingDao()
+
+    companion object {
+        /** Backups carry covers as base64 (a 32MB cover is ~43MB encoded), so keep the cap wide. */
+        const val MAX_BACKUP_BYTES = 256 * 1024 * 1024
+
+        /** Reads at most [maxBytes] bytes; returns null once the cap is crossed, instead of loading the whole file. */
+        internal fun readBackupText(input: InputStream, maxBytes: Int = MAX_BACKUP_BYTES): String? =
+            CoverDecoding.readLimited(input, maxBytes)?.decodeToString()
+    }
 
     suspend fun export(uri: Uri): Boolean {
         return try {
@@ -44,10 +54,10 @@ class BackupRepository(
         }
     }
 
-    suspend fun import(uri: Uri): Boolean {
+    suspend fun import(uri: Uri, maxBytes: Int = MAX_BACKUP_BYTES): Boolean {
         val text = try {
             withContext(Dispatchers.IO) {
-                context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
+                context.contentResolver.openInputStream(uri)?.use { readBackupText(it, maxBytes) }
             }
         } catch (error: Exception) {
             null
