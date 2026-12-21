@@ -1,6 +1,23 @@
 # عالم الكتب — Books World
 
+<div align="center">
+
+**دفتر قراءة عربي محلي بالكامل — لا إنترنت، لا حساب، لا إعلانات**
+
+[![Latest release](https://img.shields.io/github/v/release/al3nkboot/books-world?label=release&color=2ea44f)](https://github.com/al3nkboot/books-world/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/al3nkboot/books-world/total?label=downloads&color=blue)](https://github.com/al3nkboot/books-world/releases)
+[![License](https://img.shields.io/badge/license-GPL--3.0-green.svg)](LICENSE)
+[![X](https://img.shields.io/badge/X-%40midroid5G-black.svg)](https://x.com/midroid5G)
+
+[التحميل](#التحميل) · [المميزات](#ما-يجده-المستخدم) · [الخصوصية](#البيانات-والخصوصية) · [الدعم](#الدعم) · [English](#english)
+
+</div>
+
 <div dir="rtl">
+
+## التحميل
+
+أحدث إصدار رسمي من [صفحة الإصدارات](https://github.com/al3nkboot/books-world/releases/latest) — نزّل ملف APK من قسم Assets وثبّته. التطبيق مجاني ومفتوح المصدر، بلا إعلانات ولا تتبّع ولا حساب.
 
 ## الفكرة
 
@@ -84,3 +101,15 @@ GPL-3.0. Copyright (C) 2026 @midroid5G.
 You can support the project directly at https://paypal.me/Midroid5G or via @midroid5G.
 
 Books World · @midroid5G · 2026
+
+<div dir="rtl">
+
+## المساهمة والمجتمع
+
+البلاغات والاقتراحات مرحب بها في [قضايا المستودع](https://github.com/al3nkboot/books-world/issues)، وانظر [دليل المساهمة](CONTRIBUTING.md) و[مدونة السلوك](CODE_OF_CONDUCT.md).
+
+</div>
+
+## Contributing & community
+
+Bug reports and suggestions are welcome in the [issue tracker](https://github.com/al3nkboot/books-world/issues); see [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
