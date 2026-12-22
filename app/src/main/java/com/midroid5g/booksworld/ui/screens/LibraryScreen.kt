@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +63,7 @@ fun LibraryScreen(
     viewModel: AppViewModel,
     onAddBook: () -> Unit,
     onOpenBook: (Long) -> Unit,
+    onOpenFreeBooks: () -> Unit,
 ) {
     val books by viewModel.books.collectAsState()
     val sessions by viewModel.sessions.collectAsState()
@@ -86,6 +88,20 @@ fun LibraryScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
+            OutlinedButton(
+                onClick = onOpenFreeBooks,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_menu_book),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.free_books_title))
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

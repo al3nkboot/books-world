@@ -247,4 +247,26 @@
     <string name="widget_description">Your streak and current book</string>
     <string name="widget_no_book">No book in progress</string>
     <string name="widget_page">Page %1$s of %2$s</string>
+<!-- free books catalogue -->
+    <string name="free_books_title">Free books</string>
+    <string name="free_books_intro">50 hand-picked books with verified open licences: 25 Arabic from Hindawi and 25 English from Standard Ebooks, grouped by category. Opening a book uses your browser; the app itself stays offline.</string>
+    <string name="free_books_arabic">Arabic</string>
+    <string name="free_books_english">English</string>
+    <string name="free_books_all_categories">All categories</string>
+    <string name="free_books_open">Open</string>
+    <string name="free_books_add">Add to my library</string>
+    <string name="free_books_in_library">In your library</string>
+    <string name="free_books_added">«%1$s» added to your library</string>
+    <string name="free_books_source_license">%1$s · %2$s</string>
+    <string name="free_books_pages">%1$d pages</string>
+    <string name="free_cat_novel">Novels</string>
+    <string name="free_cat_history">History</string>
+    <string name="free_cat_literature">Literature &amp; poetry</string>
+    <string name="free_cat_philosophy">Philosophy &amp; thought</string>
+    <string name="free_cat_science">Science</string>
+    <string name="free_cat_biography">Biography</string>
+    <string name="free_cat_religion">Religion &amp; heritage</string>
+    <string name="free_cat_children">Children &amp; stories</string>
+    <string name="free_cat_mystery">Mystery &amp; adventure</string>
+    <string name="free_cat_scifi">Sci-fi &amp; fantasy</string>
 </resources>

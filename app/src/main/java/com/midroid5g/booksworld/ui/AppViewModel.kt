@@ -429,6 +429,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { dao.deleteQuote(quoteId) }
     }
 
+
+    /**
+     * Adds a catalogue book to the user's library for tracking. The book
+     * itself is read at the source (browser); nothing is downloaded.
+     * Unknown page counts start at 100 and stay editable in book edit.
+     */
+    fun addFreeBook(freeBook: com.midroid5g.booksworld.data.FreeBook) {
+        viewModelScope.launch {
+            val exists = dao.books().first().any {
+                it.title.trim().equals(freeBook.title.trim(), ignoreCase = true) &&
+                    it.author?.trim().equals(freeBook.author.trim(), ignoreCase = true)
+            }
+            if (exists) return@launch
+            dao.insertBook(
+                Book(
+                    title = freeBook.title,
+                    author = freeBook.author,
+                    pageCount = freeBook.pages.takeIf { it > 0 } ?: 100,
+                    shelf = BookStatus.WANT_TO_READ.name,
+                ),
+            )
+            notify(localizedText(R.string.free_books_added, freeBook.title))
+        }
+    }
+
     fun deleteBook(bookId: Long) {
         viewModelScope.launch {
             val book = dao.bookOnce(bookId)

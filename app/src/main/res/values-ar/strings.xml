@@ -287,4 +287,26 @@
     <string name="widget_description">سلسلتك وكتابك الجاري</string>
     <string name="widget_no_book">لا كتاب قيد القراءة</string>
     <string name="widget_page">الصفحة %1$s من %2$s</string>
+<!-- كتب مجانية -->
+    <string name="free_books_title">كتب مجانية</string>
+    <string name="free_books_intro">خمسون كتابًا مختارًا برخص مفتوحة موثقة: 25 عربيًا من مؤسسة هنداوي و25 أجنبيًا من Standard Ebooks، مقسمة حسب النوع. فتح الكتاب يكون في المتصفح، والتطبيق نفسه يبقى بلا إنترنت.</string>
+    <string name="free_books_arabic">عربي</string>
+    <string name="free_books_english">أجنبي</string>
+    <string name="free_books_all_categories">كل الأنواع</string>
+    <string name="free_books_open">افتح الكتاب</string>
+    <string name="free_books_add">أضف لمكتبتي</string>
+    <string name="free_books_in_library">في مكتبتك</string>
+    <string name="free_books_added">أُضيف «%1$s» إلى مكتبتك</string>
+    <string name="free_books_source_license">%1$s · %2$s</string>
+    <string name="free_books_pages">%1$d صفحة</string>
+    <string name="free_cat_novel">روايات</string>
+    <string name="free_cat_history">تاريخ</string>
+    <string name="free_cat_literature">أدب وشعر</string>
+    <string name="free_cat_philosophy">فلسفة وفكر</string>
+    <string name="free_cat_science">علوم</string>
+    <string name="free_cat_biography">سيرة وتراجم</string>
+    <string name="free_cat_religion">دين وتراث</string>
+    <string name="free_cat_children">أطفال وقصص</string>
+    <string name="free_cat_mystery">غموض ومغامرة</string>
+    <string name="free_cat_scifi">خيال علمي وفانتازيا</string>
 </resources>

@@ -38,6 +38,7 @@ import com.midroid5g.booksworld.ui.screens.AchievementsScreen
 import com.midroid5g.booksworld.ui.screens.BookDetailScreen
 import com.midroid5g.booksworld.ui.screens.BookEditScreen
 import com.midroid5g.booksworld.ui.screens.ExperienceScreen
+import com.midroid5g.booksworld.ui.screens.FreeBooksScreen
 import com.midroid5g.booksworld.ui.screens.HomeScreen
 import com.midroid5g.booksworld.ui.screens.LibraryScreen
 import com.midroid5g.booksworld.ui.screens.QuotesScreen
@@ -57,6 +58,7 @@ object Routes {
     const val RATING = "rating/{bookId}"
     const val ABOUT = "about"
     const val YEAR_RECAP = "yearRecap"
+    const val FREE_BOOKS = "freeBooks"
 
     fun book(bookId: Long): String = "book/$bookId"
     fun edit(bookId: Long?): String = "bookEdit?bookId=${bookId ?: 0L}"
@@ -124,6 +126,7 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
         currentRoute?.startsWith("rating/") == true -> R.string.rating_title
         currentRoute == Routes.ABOUT -> R.string.settings_about
         currentRoute == Routes.YEAR_RECAP -> R.string.year_recap_title
+        currentRoute == Routes.FREE_BOOKS -> R.string.free_books_title
         else -> R.string.nav_home
     }
 
@@ -199,8 +202,10 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
                     viewModel = viewModel,
                     onAddBook = { navController.navigate(Routes.edit(null)) },
                     onOpenBook = { navController.navigate(Routes.book(it)) },
+                    onOpenFreeBooks = { navController.navigate(Routes.FREE_BOOKS) },
                 )
             }
+            composable(Routes.FREE_BOOKS) { FreeBooksScreen(viewModel) }
             composable(Routes.EXPERIENCE) {
                 ExperienceScreen(
                     viewModel = viewModel,
