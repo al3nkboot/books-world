@@ -91,6 +91,8 @@
     <string name="book_delete_title">Delete book?</string>
     <string name="book_delete_message">This removes the book, its sessions, quotes, ratings and cover.</string>
     <string name="book_not_found">Book not found</string>
+    <string name="book_loading">Loading the book…</string>
+    <string name="book_not_found_body">This book may have been deleted. Go back to your library.</string>
     <plurals name="book_session_pages">
         <item quantity="one">%1$d page</item>
         <item quantity="other">%1$d pages</item>

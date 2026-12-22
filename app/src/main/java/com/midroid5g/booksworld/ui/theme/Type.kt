@@ -8,13 +8,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.midroid5g.booksworld.R
 
-val PlexArabic = FontFamily(
-    Font(R.font.ibm_plex_sans_arabic_regular, FontWeight.Normal),
-    Font(R.font.ibm_plex_sans_arabic_semibold, FontWeight.SemiBold),
-    Font(R.font.ibm_plex_sans_arabic_semibold, FontWeight.Bold),
+// Unified Arabic font of the «واحة عُمانية» identity (approved 2026-12-22).
+// Noto Sans Arabic, SIL Open Font License 1.1.
+val NotoSansArabic = FontFamily(
+    Font(R.font.noto_sans_arabic_regular, FontWeight.Normal),
+    Font(R.font.noto_sans_arabic_semibold, FontWeight.SemiBold),
+    Font(R.font.noto_sans_arabic_bold, FontWeight.Bold),
 )
 
-private val Base = TextStyle(fontFamily = PlexArabic)
+private val Base = TextStyle(fontFamily = NotoSansArabic)
 
 val BooksWorldTypography = Typography(
     displaySmall = Base.copy(fontSize = 34.sp, lineHeight = 42.sp, fontWeight = FontWeight.SemiBold),

@@ -1,5 +1,6 @@
 package com.midroid5g.booksworld.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,8 @@ import androidx.compose.material3.Button
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.HorizontalDivider
@@ -39,8 +42,12 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,11 +63,17 @@ import com.midroid5g.booksworld.domain.remainingPages
 import com.midroid5g.booksworld.domain.progressPercent
 import com.midroid5g.booksworld.domain.status
 import com.midroid5g.booksworld.ui.AppViewModel
+import com.midroid5g.booksworld.data.Book
+import com.midroid5g.booksworld.ui.components.BookGlyph
 import com.midroid5g.booksworld.ui.components.CoverImage
+import com.midroid5g.booksworld.ui.components.headerTint
+import com.midroid5g.booksworld.ui.components.onTintColor
+import com.midroid5g.booksworld.ui.components.rememberCoverTint
 import com.midroid5g.booksworld.ui.components.SessionDateField
 import com.midroid5g.booksworld.ui.components.formatDay
 import com.midroid5g.booksworld.ui.components.localizeDigits
 import com.midroid5g.booksworld.ui.components.normalizeDigits
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 
@@ -71,7 +84,10 @@ fun BookDetailScreen(
     onEdit: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val book by remember(bookId) { viewModel.bookFlow(bookId) }.collectAsState(initial = null)
+    // Null from Room means "deleted"; the wrapper keeps "still loading" apart.
+    val bookState by remember(bookId) {
+        viewModel.bookFlow(bookId).map { BookLoad.Loaded(it) }
+    }.collectAsState(initial = BookLoad.Loading)
     val sessions by viewModel.sessions.collectAsState()
     val bookSessions = sessions.filter { it.bookId == bookId }
     val settings by viewModel.settings.collectAsState()
@@ -83,14 +99,15 @@ fun BookDetailScreen(
     var newTag by remember { mutableStateOf("") }
     var timerDialogSeconds by remember { mutableStateOf<Long?>(null) }
 
-    val current = book
-    if (current == null) {
-        Text(
-            text = stringResource(R.string.book_not_found),
-            modifier = Modifier.padding(24.dp),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        return
+    val current = when (val state = bookState) {
+        BookLoad.Loading -> {
+            BookDetailLoading()
+            return
+        }
+        is BookLoad.Loaded -> state.book ?: run {
+            BookDetailNotFound(onBack = onBack)
+            return
+        }
     }
 
     // A short book leaves the screen mostly empty, so the content is centred in the viewport
@@ -105,46 +122,7 @@ fun BookDetailScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                CoverImage(
-                    path = current.coverInternalPath,
-                    contentDescription = stringResource(R.string.field_cover),
-                    modifier = Modifier
-                        .size(width = 104.dp, height = 148.dp)
-                        .clip(RoundedCornerShape(12.dp)),
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(text = current.title, style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        text = current.author?.takeIf { it.isNotBlank() }
-                            ?: stringResource(R.string.book_no_author),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = stringResource(current.status().labelRes()),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = pluralStringResource(
-                            R.plurals.book_pages_progress,
-                            current.pageCount,
-                            current.currentPage,
-                            current.pageCount,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-
-            LinearProgressIndicator(
-                progress = { current.progressPercent() / 100f },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp)),
-            )
+            BookDetailHeader(book = current)
 
             val estimate = PaceCalculator.estimate(
                 sessions = bookSessions,
@@ -310,11 +288,7 @@ fun BookDetailScreen(
                 style = MaterialTheme.typography.titleMedium,
             )
             if (bookSessions.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.book_sessions_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                BookSessionsEmpty()
             } else {
                 bookSessions.forEach { session ->
                     Card(
@@ -452,6 +426,155 @@ fun BookDetailScreen(
                 }
             },
         )
+    }
+}
+
+
+private sealed interface BookLoad {
+    data object Loading : BookLoad
+    data class Loaded(val book: Book?) : BookLoad
+}
+
+/**
+ * Detail header in the «واحة عُمانية» identity: the cover colour tints a
+ * calm gradient card, falling back to the app primary (#A9701C) when the
+ * cover is missing or too pale. Text stays on the surface colour scale so
+ * contrast holds in light and dark themes and at 200% font.
+ */
+@Composable
+internal fun BookDetailHeader(book: Book, coverTint: Color? = rememberCoverTint(book.coverInternalPath)) {
+    val scheme = MaterialTheme.colorScheme
+    val dark = scheme.background.luminance() < 0.5f
+    val tint = coverTint ?: scheme.primary
+    val headerTop = headerTint(tint, scheme.surface, dark)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+    ) {
+        Column(
+            modifier = Modifier
+                .background(
+                    Brush.verticalGradient(listOf(headerTop, scheme.surface)),
+                )
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                CoverImage(
+                    path = book.coverInternalPath,
+                    contentDescription = stringResource(R.string.field_cover),
+                    modifier = Modifier
+                        .size(width = 104.dp, height = 148.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(text = book.title, style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        text = book.author?.takeIf { it.isNotBlank() }
+                            ?: stringResource(R.string.book_no_author),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurfaceVariant,
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(tint)
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(book.status().labelRes()),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = onTintColor(tint),
+                        )
+                    }
+                    Text(
+                        text = pluralStringResource(
+                            R.plurals.book_pages_progress,
+                            book.pageCount,
+                            book.currentPage,
+                            book.pageCount,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            LinearProgressIndicator(
+                progress = { book.progressPercent() / 100f },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp)),
+                color = tint,
+                trackColor = scheme.surfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun BookDetailLoading() {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        Text(
+            text = stringResource(R.string.book_loading),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+internal fun BookDetailNotFound(onBack: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        BookGlyph(modifier = Modifier.size(64.dp))
+        Text(
+            text = stringResource(R.string.book_not_found),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Text(
+            text = stringResource(R.string.book_not_found_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(onClick = onBack) {
+            Text(text = stringResource(R.string.action_back))
+        }
+    }
+}
+
+@Composable
+internal fun BookSessionsEmpty() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BookGlyph(modifier = Modifier.size(36.dp))
+            Text(
+                text = stringResource(R.string.book_sessions_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

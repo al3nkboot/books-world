@@ -55,8 +55,8 @@ object ReadingCard {
         canvas.drawRect(0f, 0f, WIDTH.toFloat(), 18f, paint)
         canvas.drawRect(0f, HEIGHT - 18f, WIDTH.toFloat(), HEIGHT.toFloat(), paint)
 
-        val regular = ResourcesCompat.getFont(context, R.font.ibm_plex_sans_arabic_regular)
-        val semiBold = ResourcesCompat.getFont(context, R.font.ibm_plex_sans_arabic_semibold)
+        val regular = ResourcesCompat.getFont(context, R.font.noto_sans_arabic_regular)
+        val semiBold = ResourcesCompat.getFont(context, R.font.noto_sans_arabic_semibold)
         val locale = Locale.getDefault()
 
         val coverSize = 300f
