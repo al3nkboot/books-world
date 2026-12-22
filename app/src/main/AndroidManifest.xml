@@ -2,8 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Glance/WorkManager would add these; the app promises no network
-         access and no background service, so they are stripped. -->
+    <!-- INTERNET is used only to download a free book the user picks, from
+         the two catalogue sources (allowlisted in FreeBookFiles). Glance/
+         WorkManager permissions below stay stripped: no background service. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />

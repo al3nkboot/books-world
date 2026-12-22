@@ -6,8 +6,9 @@ package com.midroid5g.booksworld.data
  * Every entry was licence-checked book by book on 2026-12-22 (Arabic texts
  * are public domain and/or their Hindawi design/translation is CC BY 4.0
  * with attribution; Standard Ebooks contributions are CC0 1.0 over public
- * domain texts). The catalogue only links out to the source page — no book
- * text or cover is bundled, and the app keeps no INTERNET permission.
+ * domain texts). No book text or cover is bundled; a book file is
+ * downloaded only when the user asks, from the two sources only
+ * (see FreeBookFiles), and read inside the app.
  * English page counts are approximate (reflowable ebooks) and Arabic counts
  * are Hindawi's where published (0 = not published); both are editable after
  * adding a book to the library.

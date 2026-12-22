@@ -24,8 +24,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -51,13 +53,15 @@ import com.midroid5g.booksworld.ui.AppViewModel
 
 /**
  * «كتب مجانية»: a hand-picked, licence-verified catalogue (25 Arabic from
- * Hindawi, 25 English from Standard Ebooks) grouped by category. The app
- * itself stays offline — opening a book hands its page to the browser, and
- * «أضف لمكتبتي» only creates a local library entry for tracking.
+ * Hindawi, 25 English from Standard Ebooks) grouped by category. A book is
+ * downloaded only when the user asks (allowlisted hosts, see FreeBookFiles)
+ * and read inside the app; «أضف لمكتبتي» creates a local library entry.
  */
 @Composable
-fun FreeBooksScreen(viewModel: AppViewModel) {
+fun FreeBooksScreen(viewModel: AppViewModel, onRead: (FreeBook) -> Unit = {}) {
     val library by viewModel.books.collectAsState()
+    val downloads by viewModel.freeBookDownloads.collectAsState()
+    val filesVersion by viewModel.freeBookFilesVersion.collectAsState()
     var language by remember { mutableStateOf<FreeBookLanguage?>(null) }
     var category by remember { mutableStateOf<FreeBookCategory?>(null) }
 
@@ -146,6 +150,18 @@ fun FreeBooksScreen(viewModel: AppViewModel) {
                         alreadyInLibrary = (book.title.trim().lowercase() to
                             book.author.trim().lowercase()) in inLibrary,
                         onAdd = { viewModel.addFreeBook(book) },
+                        downloaded = remember(filesVersion, book.url) {
+                            viewModel.isFreeBookDownloaded(book)
+                        },
+                        downloadProgress = downloads[book.url],
+                        onRead = {
+                            if (viewModel.isFreeBookDownloaded(book)) {
+                                onRead(book)
+                            } else {
+                                viewModel.downloadFreeBook(book) { onRead(book) }
+                            }
+                        },
+                        onDeleteDownload = { viewModel.deleteFreeBookFile(book) },
                     )
                 }
             }
@@ -158,6 +174,10 @@ internal fun FreeBookCard(
     book: FreeBook,
     alreadyInLibrary: Boolean,
     onAdd: () -> Unit,
+    downloaded: Boolean = false,
+    downloadProgress: Float? = null,
+    onRead: () -> Unit = {},
+    onDeleteDownload: () -> Unit = {},
 ) {
     val context = LocalContext.current
     Card(
@@ -214,8 +234,60 @@ internal fun FreeBookCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
+                if (downloadProgress != null) {
+                    if (downloadProgress >= 0f) {
+                        LinearProgressIndicator(
+                            progress = { downloadProgress },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
+                    Text(
+                        text = stringResource(R.string.free_books_downloading),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = onRead,
+                        enabled = downloadProgress == null,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            stringResource(
+                                if (downloaded) {
+                                    R.string.free_books_read
+                                } else {
+                                    R.string.free_books_download_read
+                                },
+                            ),
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
                     OutlinedButton(
+                        onClick = onAdd,
+                        enabled = !alreadyInLibrary,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            stringResource(
+                                if (alreadyInLibrary) {
+                                    R.string.free_books_in_library
+                                } else {
+                                    R.string.free_books_add
+                                },
+                            ),
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
                         onClick = {
                             // Only catalogue URLs (https, hindawi.org /
                             // standardebooks.org) ever reach this intent;
@@ -225,18 +297,16 @@ internal fun FreeBookCard(
                             )
                         },
                     ) {
-                        Text(stringResource(R.string.free_books_open))
+                        Text(stringResource(R.string.free_books_open), maxLines = 1, softWrap = false)
                     }
-                    Button(onClick = onAdd, enabled = !alreadyInLibrary) {
-                        Text(
-                            stringResource(
-                                if (alreadyInLibrary) {
-                                    R.string.free_books_in_library
-                                } else {
-                                    R.string.free_books_add
-                                },
-                            ),
-                        )
+                    if (downloaded) {
+                        TextButton(onClick = onDeleteDownload) {
+                            Text(
+                                stringResource(R.string.free_books_delete_download),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
                     }
                 }
             }

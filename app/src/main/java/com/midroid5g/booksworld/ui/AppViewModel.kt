@@ -454,6 +454,75 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Download state per catalogue URL: null idle, 0f..1f progress, -1f unknown length. */
+    val freeBookDownloads = MutableStateFlow<Map<String, Float>>(emptyMap())
+
+    /** Bumped whenever a free-book file appears or disappears, to refresh cards. */
+    val freeBookFilesVersion = MutableStateFlow(0)
+
+    fun isFreeBookDownloaded(freeBook: com.midroid5g.booksworld.data.FreeBook): Boolean =
+        com.midroid5g.booksworld.data.FreeBookFiles
+            .downloadedFile(app.filesDir, freeBook) != null
+
+    /**
+     * Downloads a catalogue book into private storage (HTTPS, allowlisted
+     * hosts only — see FreeBookFiles) and opens the reader on success.
+     */
+    fun downloadFreeBook(
+        freeBook: com.midroid5g.booksworld.data.FreeBook,
+        onReady: () -> Unit,
+    ) {
+        if (freeBookDownloads.value.containsKey(freeBook.url)) return
+        freeBookDownloads.value += freeBook.url to -1f
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val result = runCatching {
+                com.midroid5g.booksworld.data.FreeBookFiles.download(app.filesDir, freeBook) { p ->
+                    freeBookDownloads.value += freeBook.url to p
+                }
+            }
+            freeBookDownloads.value -= freeBook.url
+            freeBookFilesVersion.value++
+            if (result.isSuccess) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onReady() }
+            } else {
+                notify(localizedText(R.string.free_books_download_failed))
+            }
+        }
+    }
+
+    fun deleteFreeBookFile(freeBook: com.midroid5g.booksworld.data.FreeBook) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            com.midroid5g.booksworld.data.FreeBookFiles.delete(app.filesDir, freeBook)
+            freeBookFilesVersion.value++
+        }
+    }
+
+    /**
+     * Reflects in-app reading into the library entry when the book is in the
+     * library. Only ever moves progress forward; manual session logging
+     * remains the source of truth when the user logs sessions.
+     */
+    fun syncReaderProgress(
+        freeBook: com.midroid5g.booksworld.data.FreeBook,
+        fraction: Float,
+    ) {
+        viewModelScope.launch {
+            val book = dao.books().first().firstOrNull {
+                it.title.trim().equals(freeBook.title.trim(), ignoreCase = true) &&
+                    it.author?.trim().equals(freeBook.author.trim(), ignoreCase = true)
+            } ?: return@launch
+            val page = (fraction.coerceIn(0f, 1f) * book.pageCount).toInt()
+            if (page > book.currentPage) {
+                dao.updateBook(
+                    book.copy(
+                        currentPage = page,
+                        shelf = if (book.shelf == BookStatus.WANT_TO_READ.name) null else book.shelf,
+                    ),
+                )
+            }
+        }
+    }
+
     fun deleteBook(bookId: Long) {
         viewModelScope.launch {
             val book = dao.bookOnce(bookId)

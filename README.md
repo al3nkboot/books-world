@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**دفتر قراءة عربي محلي بالكامل — لا إنترنت، لا حساب، لا إعلانات**
+**دفتر قراءة عربي محلي بالكامل — لا حساب، لا إعلانات، وكتب مجانية تُنزَّل وتُقرأ داخل التطبيق**
 
 [![Latest release](https://img.shields.io/github/v/release/al3nkboot/books-world?label=release&color=2ea44f)](https://github.com/al3nkboot/books-world/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/al3nkboot/books-world/total?label=downloads&color=blue)](https://github.com/al3nkboot/books-world/releases)
@@ -23,7 +23,7 @@
 
 دفتر قراءة محلي يعينك على الالتزام كل يوم: هدف صفحات يومي، وتسجيل بضغطة واحدة، ونجمة لكل يوم تبلغ فيه هدفك، وسلسلة أيام تُحسب تلقائياً، وأيام راحة شهرية لا تكسر السلسلة. ومكتبة تحفظ كتبك بأغلفتها وتقدّمك فيها، وتقييمات واقتباسات، وبطاقة قراءة تشاركها، وتقويم إنجازات هجري أو ميلادي.
 
-كل شيء يجري على جهازك: لا حساب، ولا خادم، ولا إعلان، ولا تحليلات، ولا صلاحية إنترنت. ويمكنك أخذ نسخة احتياطية بملف واحد تختاره أنت عبر منتقي النظام، واستعادتها متى شئت.
+كل شيء يجري على جهازك: لا حساب، ولا خادم، ولا إعلان، ولا تحليلات. صلاحية الإنترنت لتنزيل كتاب مجاني تختاره من هنداوي أو Standard Ebooks وقراءته داخل التطبيق فقط. ويمكنك أخذ نسخة احتياطية بملف واحد تختاره أنت عبر منتقي النظام، واستعادتها متى شئت.
 
 ## ما يجده المستخدم
 
@@ -75,7 +75,7 @@ https://paypal.me/Midroid5G
 
 Books World is a fully local reading journal for Android: a daily page goal, one-tap logging, a star for every completed day, a streak with monthly rest days that do not break it, a library with covers, ratings, quotes, a shareable reading card, a Gregorian/Hijri achievements calendar, a year recap with a shareable card, Later/Unfinished shelves with tags, a home-screen widget, a reading timer, and a single-file JSON backup through the system file picker.
 
-Everything stays on the device: no accounts, no server, no ads, no analytics, and no internet permission. Built with Kotlin, Jetpack Compose and Room; Arabic first with a full English fallback.
+Everything stays on the device: no accounts, no server, no ads and no analytics. The internet permission is used only to download a free book you pick, from Hindawi or Standard Ebooks, to read in the app. Built with Kotlin, Jetpack Compose and Room; Arabic first with a full English fallback.
 
 ### Build
 

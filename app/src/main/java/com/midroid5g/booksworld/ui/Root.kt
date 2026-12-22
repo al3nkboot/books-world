@@ -39,6 +39,7 @@ import com.midroid5g.booksworld.ui.screens.BookDetailScreen
 import com.midroid5g.booksworld.ui.screens.BookEditScreen
 import com.midroid5g.booksworld.ui.screens.ExperienceScreen
 import com.midroid5g.booksworld.ui.screens.FreeBooksScreen
+import com.midroid5g.booksworld.ui.screens.ReaderScreen
 import com.midroid5g.booksworld.ui.screens.HomeScreen
 import com.midroid5g.booksworld.ui.screens.LibraryScreen
 import com.midroid5g.booksworld.ui.screens.QuotesScreen
@@ -59,6 +60,9 @@ object Routes {
     const val ABOUT = "about"
     const val YEAR_RECAP = "yearRecap"
     const val FREE_BOOKS = "freeBooks"
+    const val FREE_READER = "freeReader/{index}"
+
+    fun freeReader(index: Int): String = "freeReader/$index"
 
     fun book(bookId: Long): String = "book/$bookId"
     fun edit(bookId: Long?): String = "bookEdit?bookId=${bookId ?: 0L}"
@@ -127,6 +131,7 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
         currentRoute == Routes.ABOUT -> R.string.settings_about
         currentRoute == Routes.YEAR_RECAP -> R.string.year_recap_title
         currentRoute == Routes.FREE_BOOKS -> R.string.free_books_title
+        currentRoute?.startsWith("freeReader/") == true -> R.string.reader_title
         else -> R.string.nav_home
     }
 
@@ -205,7 +210,23 @@ fun BooksWorldRoot(viewModel: AppViewModel) {
                     onOpenFreeBooks = { navController.navigate(Routes.FREE_BOOKS) },
                 )
             }
-            composable(Routes.FREE_BOOKS) { FreeBooksScreen(viewModel) }
+            composable(Routes.FREE_BOOKS) {
+                FreeBooksScreen(
+                    viewModel = viewModel,
+                    onRead = { book ->
+                        val index = com.midroid5g.booksworld.data.FreeBookCatalog.books.indexOf(book)
+                        if (index >= 0) navController.navigate(Routes.freeReader(index))
+                    },
+                )
+            }
+            composable(
+                route = Routes.FREE_READER,
+                arguments = listOf(navArgument("index") { type = NavType.IntType }),
+            ) { entry ->
+                val book = com.midroid5g.booksworld.data.FreeBookCatalog.books
+                    .getOrNull(entry.arguments?.getInt("index") ?: -1)
+                if (book != null) ReaderScreen(viewModel, book)
+            }
             composable(Routes.EXPERIENCE) {
                 ExperienceScreen(
                     viewModel = viewModel,

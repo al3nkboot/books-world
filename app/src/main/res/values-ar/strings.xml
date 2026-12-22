@@ -289,7 +289,7 @@
     <string name="widget_page">الصفحة %1$s من %2$s</string>
 <!-- كتب مجانية -->
     <string name="free_books_title">كتب مجانية</string>
-    <string name="free_books_intro">خمسون كتابًا مختارًا برخص مفتوحة موثقة: 25 عربيًا من مؤسسة هنداوي و25 أجنبيًا من Standard Ebooks، مقسمة حسب النوع. فتح الكتاب يكون في المتصفح، والتطبيق نفسه يبقى بلا إنترنت.</string>
+    <string name="free_books_intro">خمسون كتابًا مختارًا برخص مفتوحة موثقة: 25 عربيًا من مؤسسة هنداوي و25 أجنبيًا من Standard Ebooks، مقسمة حسب النوع. حمّل الكتاب لتقرأه داخل التطبيق، والتنزيل من المصدرين فقط.</string>
     <string name="free_books_arabic">عربي</string>
     <string name="free_books_english">أجنبي</string>
     <string name="free_books_all_categories">كل الأنواع</string>
@@ -309,4 +309,16 @@
     <string name="free_cat_children">أطفال وقصص</string>
     <string name="free_cat_mystery">غموض ومغامرة</string>
     <string name="free_cat_scifi">خيال علمي وفانتازيا</string>
+    <string name="free_books_download_read">حمّل واقرأ</string>
+    <string name="free_books_read">اقرأ</string>
+    <string name="free_books_downloading">جارٍ التنزيل…</string>
+    <string name="free_books_download_failed">فشل التنزيل، تحقق من اتصالك وحاول مجددًا</string>
+    <string name="free_books_delete_download">احذف التنزيل</string>
+    <string name="reader_title">القارئ</string>
+    <string name="reader_not_downloaded">هذا الكتاب غير منزّل بعد</string>
+    <string name="reader_failed">تعذّر فتح ملف الكتاب</string>
+    <string name="reader_chapter_of">الفصل %1$d من %2$d</string>
+    <string name="reader_previous">السابق</string>
+    <string name="reader_next">التالي</string>
+    <string name="reader_page">صفحة %1$d</string>
 </resources>
