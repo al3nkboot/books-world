@@ -115,6 +115,8 @@
     <string name="book_delete_title">حذف الكتاب؟</string>
     <string name="book_delete_message">سيُحذف الكتاب مع جلساته واقتباساته وتقييماته وغلافه.</string>
     <string name="book_not_found">الكتاب غير موجود</string>
+    <string name="book_loading">جارٍ تحميل الكتاب…</string>
+    <string name="book_not_found_body">ربما حُذف هذا الكتاب. ارجع إلى مكتبتك.</string>
     <plurals name="book_session_pages" tools:ignore="StringFormatCount">
         <item quantity="zero">%1$d صفحة</item>
         <item quantity="one">صفحة واحدة</item>

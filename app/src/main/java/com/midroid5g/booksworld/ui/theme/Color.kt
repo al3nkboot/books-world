@@ -2,7 +2,8 @@ package com.midroid5g.booksworld.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Warm paper and ink, independent of any other app's palette.
+// «واحة عُمانية» identity (approved 2026-12-22): warm sand surfaces,
+// deep green ink, and عالم الكتب primary Amber #A9701C.
 val PaperLight = Color(0xFFFCF7EE)
 val PaperSurfaceLight = Color(0xFFF7F0E3)
 val PaperVariantLight = Color(0xFFEDE3D2)
