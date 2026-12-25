@@ -19,6 +19,13 @@
 
 أحدث إصدار رسمي من [صفحة الإصدارات](https://github.com/al3nkboot/books-world/releases/latest) — نزّل ملف APK من قسم Assets وثبّته. التطبيق مجاني ومفتوح المصدر، بلا إعلانات ولا تتبّع ولا حساب.
 
+الإصدار الحالي: 1.3.0
+
+## الجديد في ١٫٣٫٠
+
+- قسم «كتب مجانية» جديد داخل المكتبة: خمسون كتابًا مختارًا برخص مفتوحة موثقة، نصفها عربي من مؤسسة هنداوي ونصفها أجنبي، مقسمة حسب النوع.
+- صفِّ باللغة أو النوع، وافتح صفحة أي كتاب في متصفحك أو أضفه إلى مكتبتك بضغطة واحدة لتتبّع قراءتك.
+
 ## الفكرة
 
 دفتر قراءة محلي يعينك على الالتزام كل يوم: هدف صفحات يومي، وتسجيل بضغطة واحدة، ونجمة لكل يوم تبلغ فيه هدفك، وسلسلة أيام تُحسب تلقائياً، وأيام راحة شهرية لا تكسر السلسلة. ومكتبة تحفظ كتبك بأغلفتها وتقدّمك فيها، وتقييمات واقتباسات، وبطاقة قراءة تشاركها، وتقويم إنجازات هجري أو ميلادي.
@@ -37,6 +44,7 @@
 - تقويم إنجازات شهري بعلامات الاكتمال والجزئي والراحة، وسجل قراءة كامل.
 - إعدادات الثيم وهدف الصفحات وأيام الراحة ونوع التقويم والتذكير اليومي.
 - حصيلة سنة كاملة بأرقامها ورسومها وبطاقة مشاركة، ورفّا «لاحقاً» و«لم أكمله» ووسوم حرّة لكل كتاب.
+- قسم «كتب مجانية» فيه خمسون كتابًا برخص مفتوحة موثقة من مصدرين معروفين، تفتح صفحاتها في المتصفح أو تضيفها لمكتبتك.
 - ويدجت للشاشة الرئيسية بسلسلتك وكتابك الجاري، ومؤقت جلسة قراءة داخل شاشة الكتاب.
 
 ## البيانات والخصوصية
@@ -74,6 +82,8 @@ https://paypal.me/Midroid5G
 ## English
 
 Books World is a fully local reading journal for Android: a daily page goal, one-tap logging, a star for every completed day, a streak with monthly rest days that do not break it, a library with covers, ratings, quotes, a shareable reading card, a Gregorian/Hijri achievements calendar, a year recap with a shareable card, Later/Unfinished shelves with tags, a home-screen widget, a reading timer, and a single-file JSON backup through the system file picker.
+
+New in 1.3.0: a Free books section with 50 hand-picked, licence-verified titles — 25 Arabic from Hindawi and 25 English from Standard Ebooks — grouped by category; opening a book uses your browser, and one tap adds it to your library.
 
 Everything stays on the device: no accounts, no server, no ads, no analytics, and no internet permission. Built with Kotlin, Jetpack Compose and Room; Arabic first with a full English fallback.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- New «كتب مجانية» (Free books) section in the library: 50 hand-picked, licence-verified titles — 25 Arabic from Hindawi and 25 English from Standard Ebooks — grouped by category with language and category filters.
+- Each card shows the source and licence and the page count where published; opening a book hands its page to the browser, and «أضف لمكتبتي» adds a local library entry for tracking. The app itself still declares no internet permission.
+- No schema, backup format, or permission changes.
+
 ## 1.2.1
 
 - Cover images are decoded sampled at 512px for display, and cover files are capped at 32MB, so large covers no longer exhaust memory. Added image-processing unit tests.
