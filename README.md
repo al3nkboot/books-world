@@ -6,7 +6,11 @@
 
 [![Latest release](https://img.shields.io/github/v/release/al3nkboot/books-world?label=release&color=2ea44f)](https://github.com/al3nkboot/books-world/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/al3nkboot/books-world/total?label=downloads&color=blue)](https://github.com/al3nkboot/books-world/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/al3nkboot/books-world/ci.yml?label=CI)](https://github.com/al3nkboot/books-world/actions/workflows/ci.yml)
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)](#)
 [![License](https://img.shields.io/badge/license-GPL--3.0-green.svg)](LICENSE)
+[![PayPal Support](https://img.shields.io/badge/PayPal-Midroid5G-00457C?logo=paypal&logoColor=white)](https://paypal.me/Midroid5G)
 [![X](https://img.shields.io/badge/X-%40midroid5G-black.svg)](https://x.com/midroid5G)
 
 [التحميل](#التحميل) · [المميزات](#ما-يجده-المستخدم) · [الخصوصية](#البيانات-والخصوصية) · [الدعم](#الدعم) · [English](#english)
@@ -20,6 +24,18 @@
 أحدث إصدار رسمي من [صفحة الإصدارات](https://github.com/al3nkboot/books-world/releases/latest) — نزّل ملف APK من قسم Assets وثبّته. التطبيق مجاني ومفتوح المصدر، بلا إعلانات ولا تتبّع ولا حساب.
 
 الإصدار الحالي: 1.3.0
+
+## لقطات الشاشة
+
+<div align="center">
+
+<img src="fastlane/metadata/android/ar/images/phoneScreenshots/1.png" width="270" alt="لقطة شاشة ١">
+<img src="fastlane/metadata/android/ar/images/phoneScreenshots/2.png" width="270" alt="لقطة شاشة ٢">
+
+<img src="fastlane/metadata/android/ar/images/phoneScreenshots/3.png" width="270" alt="لقطة شاشة ٣">
+<img src="fastlane/metadata/android/ar/images/phoneScreenshots/4.png" width="270" alt="لقطة شاشة ٤">
+
+</div>
 
 ## الجديد في ١٫٣٫٠
 
